@@ -111,7 +111,7 @@ function diffSummary(localRaw, cloudRaw) {
 // === PURE-STATE-END ===
 
 const LS_KEY = "coder_nhi_win10_state";
-const loginBtn = document.getElementById("google-login-btn");
+const loginBtns = [...document.querySelectorAll(".google-login-btn")]; // 2 nút: HUD Phòng Lab + thanh màn bài học
 
 function showToast(msg) {
     let el = document.getElementById("cloud-sync-toast");
@@ -142,9 +142,9 @@ function applyToPage(state) {
     }
 }
 
-if (!loginBtn || !window.FIREBASE_CONFIG) {
-    console.warn("[cloud-sync] Thiếu nút #google-login-btn hoặc FIREBASE_CONFIG — tắt đồng bộ.");
-    if (loginBtn) { loginBtn.disabled = true; loginBtn.textContent = "⚠️ Chưa cấu hình Firebase"; }
+if (!loginBtns.length || !window.FIREBASE_CONFIG) {
+    console.warn("[cloud-sync] Thiếu nút .google-login-btn hoặc FIREBASE_CONFIG — tắt đồng bộ.");
+    loginBtns.forEach(b => { b.disabled = true; b.textContent = "⚠️ Chưa cấu hình Firebase"; });
 } else {
     const app = initializeApp(window.FIREBASE_CONFIG);
     const auth = getAuth(app);
@@ -193,27 +193,31 @@ if (!loginBtn || !window.FIREBASE_CONFIG) {
     };
 
     function renderLoggedOutBtn() {
-        loginBtn.textContent = "🔵 Đăng nhập Google";
-        loginBtn.title = "Đăng nhập Google để đồng bộ tiến độ học giữa các máy";
+        loginBtns.forEach(b => {
+            b.textContent = "🔵 Đăng nhập Google";
+            b.title = "Đăng nhập Google để đồng bộ tiến độ học giữa các máy";
+        });
     }
 
     function renderLoggedInBtn(user) {
-        loginBtn.textContent = "";
-        if (user.photoURL) {
-            const img = document.createElement("img");
-            img.src = user.photoURL;
-            img.alt = "";
-            img.referrerPolicy = "no-referrer"; // avatar Google hay chặn hotlink
-            img.style.cssText = "width:20px;height:20px;border-radius:50%;vertical-align:-5px;margin-right:6px;";
-            loginBtn.appendChild(img);
-        }
-        const label = document.createElement("span");
-        label.textContent = user.displayName || user.email || "Đã đăng nhập"; // textContent: tên Google không thành HTML
-        loginBtn.appendChild(label);
-        loginBtn.title = "Bấm để đăng xuất (tiến độ trên máy này vẫn được giữ nguyên)";
+        loginBtns.forEach(b => {
+            b.textContent = "";
+            if (user.photoURL) {
+                const img = document.createElement("img");
+                img.src = user.photoURL;
+                img.alt = "";
+                img.referrerPolicy = "no-referrer"; // avatar Google hay chặn hotlink
+                img.style.cssText = "width:20px;height:20px;border-radius:50%;vertical-align:-5px;margin-right:6px;";
+                b.appendChild(img);
+            }
+            const label = document.createElement("span");
+            label.textContent = user.displayName || user.email || "Đã đăng nhập"; // textContent: tên Google không thành HTML
+            b.appendChild(label);
+            b.title = "Bấm để đăng xuất (tiến độ trên máy này vẫn được giữ nguyên)";
+        });
     }
 
-    loginBtn.addEventListener("click", async () => {
+    loginBtns.forEach(b => b.addEventListener("click", async () => {
         try {
             if (currentUser) await signOut(auth);
             else await signInWithPopup(auth, provider);
@@ -221,7 +225,7 @@ if (!loginBtn || !window.FIREBASE_CONFIG) {
             console.warn("[cloud-sync] Đăng nhập/đăng xuất lỗi:", (e && e.code) || e);
             showToast("❌ Thao tác thất bại. Hãy mở game qua http://localhost hoặc HTTPS, cho phép popup và thử lại.");
         }
-    });
+    }));
 
     // Chạy cả khi vừa đăng nhập lẫn khi tải lại trang với session cũ: luôn merge 2 chiều 1 lần.
     onAuthStateChanged(auth, async (user) => {

@@ -357,6 +357,9 @@
                     🔊
                 </button>
 
+                <!-- Nút Đăng nhập Google / đồng bộ Firestore -->
+                <button class="google-login-btn cel-btn bg-white hover:bg-slate-100 text-slate-800 px-2.5 py-2 rounded-xl text-xs font-extrabold" title="Đăng nhập Google để đồng bộ tiến độ học">🔵 Đăng nhập Google</button>
+
                 <!-- Nút Reset tiến độ -->
                 <button onclick="openModal('resetModal')" title="Đặt lại tiến độ (Bài 57: Local Storage)" class="cel-btn bg-rose-600 hover:bg-rose-500 text-white px-2.5 py-2 rounded-xl text-xs font-extrabold">
                     🔄
@@ -754,7 +757,7 @@
                 <span class="badge-pill clickable" id="badges-pill-btn" onclick="openBadgesModal()" title="Bấm để xem bộ sưu tập huy hiệu">🏅 Huy hiệu: <strong id="badges-count">0</strong>/63</span>
                 <span class="badge-pill">✅ Đã xong: <strong id="done-count">0</strong> bài</span>
                 <a class="btn" id="image-studio-link" href="image-studio.html" target="_blank" style="display:none;padding:6px 14px;font-size:0.8rem;background:#0f766e;color:#fff;text-decoration:none;">🖼️ Ảnh</a>
-                <button class="btn" id="google-login-btn" style="padding:6px 14px;font-size:0.8rem;background:#fff;color:#1f2937;" title="Đăng nhập Google để đồng bộ tiến độ học">🔵 Đăng nhập Google</button>
+                <button class="btn google-login-btn" id="google-login-btn" style="padding:6px 14px;font-size:0.8rem;background:#fff;color:#1f2937;" title="Đăng nhập Google để đồng bộ tiến độ học">🔵 Đăng nhập Google</button>
                 <button class="btn" id="admin-btn" style="padding:6px 14px; font-size:0.8rem; background:#9fb0d8;" onclick="toggleAdminMode()">🔐 Admin</button>
             </div>
         </header>
@@ -1866,6 +1869,6 @@
     </script>
     <!-- Firebase: config (classic) chạy trước module đồng bộ Google/Firestore -->
     <script src="firebase-config.js"></script>
-    <script type="module" src="firebase-sync.js"></script>
+    <script type="module" src="firebase-sync.js?v=2"></script>
 </body>
 </html>
