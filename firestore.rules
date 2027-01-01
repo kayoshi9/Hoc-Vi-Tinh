@@ -13,9 +13,9 @@ service cloud.firestore {
 
       allow create, update: if request.auth != null
         && request.auth.uid == uid
-        // Chỉ đúng 5 field đã thoả thuận, không thêm/bớt field lạ
-        && request.resource.data.keys().hasOnly(['completedLessons', 'badges', 'tasksDone', 'quizScores', 'updatedAt'])
-        && request.resource.data.keys().hasAll(['completedLessons', 'badges', 'tasksDone', 'quizScores', 'updatedAt'])
+        // Chỉ đúng 10 field đã thoả thuận (v2), không thêm/bớt field lạ
+        && request.resource.data.keys().hasOnly(['completedLessons', 'badges', 'tasksDone', 'quizScores', 'ownedItems', 'itemLevels', 'itemSkins', 'equippedItems', 'bonusCoins', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['completedLessons', 'badges', 'tasksDone', 'quizScores', 'ownedItems', 'itemLevels', 'itemSkins', 'equippedItems', 'bonusCoins', 'updatedAt'])
         && request.resource.data.completedLessons is list
         && request.resource.data.completedLessons.size() <= 1000
         && request.resource.data.completedLessons.all(x, (x is string && x.size() <= 64) || x is int)
@@ -26,6 +26,19 @@ service cloud.firestore {
         && request.resource.data.tasksDone.size() <= 5000
         && request.resource.data.quizScores is map
         && request.resource.data.quizScores.size() <= 1000
+        && request.resource.data.ownedItems is list
+        && request.resource.data.ownedItems.size() <= 500
+        && request.resource.data.ownedItems.all(x, x is string && x.size() <= 64)
+        && request.resource.data.itemLevels is map
+        && request.resource.data.itemLevels.size() <= 500
+        && request.resource.data.itemSkins is map
+        && request.resource.data.itemSkins.size() <= 500
+        && request.resource.data.equippedItems is list
+        && request.resource.data.equippedItems.size() <= 5
+        && request.resource.data.equippedItems.all(x, x is string && x.size() <= 64)
+        && request.resource.data.bonusCoins is int
+        && request.resource.data.bonusCoins >= 0
+        && request.resource.data.bonusCoins <= 100000000
         && request.resource.data.updatedAt is int
         && request.resource.data.updatedAt > 0;
     }

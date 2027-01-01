@@ -249,7 +249,7 @@ window.LabUI = (function () {
 
     /* --------------------- TRUY XUẤT DỮ LIỆU / TIẾN ĐỘ --------------------- */
     function st() {
-        const fallback = { completedLessons: [], quizScores: {}, tasksDone: {}, badges: [], ownedItems: [], itemLevels: {}, itemSkins: {}, equippedItems: [], soundEnabled: true };
+        const fallback = { completedLessons: [], quizScores: {}, tasksDone: {}, badges: [], ownedItems: [], itemLevels: {}, itemSkins: {}, equippedItems: [], bonusCoins: 0, soundEnabled: true };
         const s = (typeof userState !== "undefined" && userState) ? userState : fallback;
         // Luôn bảo đảm đủ trường (dữ liệu cũ trong Local Storage có thể thiếu)
         if (!Array.isArray(s.completedLessons)) s.completedLessons = [];
@@ -260,6 +260,7 @@ window.LabUI = (function () {
         if (!Array.isArray(s.equippedItems)) s.equippedItems = [];
         if (!s.itemLevels || typeof s.itemLevels !== "object") s.itemLevels = {};
         if (!s.itemSkins || typeof s.itemSkins !== "object") s.itemSkins = {};
+        if (typeof s.bonusCoins !== "number" || !Number.isFinite(s.bonusCoins) || s.bonusCoins < 0) s.bonusCoins = 0;
         // Dữ liệu cũ: đã mua từ trước nhưng chưa có cấp → coi là Cấp 1
         s.ownedItems.forEach(function (id) {
             if (typeof s.itemLevels[id] !== "number" || s.itemLevels[id] < 1) s.itemLevels[id] = 1;
@@ -273,7 +274,8 @@ window.LabUI = (function () {
     }
 
     function coinsEarned() {
-        return st().completedLessons.length;
+        // Xu kiếm được: 1/lesson đã xong + bonusCoins (thưởng từ mini-game/games_port — field đồng bộ qua Firestore)
+        return st().completedLessons.length + Math.floor(Number(st().bonusCoins) || 0);
     }
 
     function coinsSpent() {

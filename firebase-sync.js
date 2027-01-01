@@ -40,11 +40,30 @@ function normalizeState(s) {
         quizScores = capObj(quizScores, 1000);
     }
 
+    // v2 (vật phẩm + Xu): ownedItems là nguồn sự thật — level/skin/equipped của món chưa sở hữu bị loại.
+    const ownedItems = strList(src.ownedItems, 500);
+    const ownedSet = new Set(ownedItems);
+    const levelMap = (v) => {
+        if (!v || typeof v !== "object" || Array.isArray(v)) return {};
+        const out = {};
+        for (const [k, val] of Object.entries(v)) {
+            const n = Math.floor(Number(val));
+            if (ownedSet.has(k) && Number.isFinite(n)) out[k] = Math.min(10, Math.max(1, n));
+        }
+        return capObj(out, 500);
+    };
+    const rawBonus = Math.floor(Number(src.bonusCoins));
+
     return {
         completedLessons: idList(src.completedLessons, 1000),
         badges: strList(src.badges, 1000),
         tasksDone,
         quizScores,
+        ownedItems,
+        itemLevels: levelMap(src.itemLevels),
+        itemSkins: levelMap(src.itemSkins),
+        equippedItems: strList(src.equippedItems, 500).filter(id => ownedSet.has(id)).slice(0, 5),
+        bonusCoins: Number.isFinite(rawBonus) ? Math.min(100000000, Math.max(0, rawBonus)) : 0,
         updatedAt: Number.isFinite(src.updatedAt) ? src.updatedAt : 0
     };
 }
@@ -63,11 +82,28 @@ function mergeStates(localRaw, cloudRaw) {
         quizScores[k] = Math.max(a.quizScores[k] ?? 0, b.quizScores[k] ?? 0);
     }
 
+    // v2: vật phẩm union; cấp/skin lấy max; equipped union chỉ giữ món đã sở hữu (tối đa 5);
+    // bonusCoins (Xu thưởng từ mini-game) lấy max. Số Xu tiêu không lưu riêng — suy ra từ ownedItems + itemLevels.
+    const ownedItems = [...new Set([...a.ownedItems, ...b.ownedItems])];
+    const ownedSet = new Set(ownedItems);
+    const mergeLevelMap = (am, bm) => {
+        const out = {};
+        for (const k of new Set([...Object.keys(am), ...Object.keys(bm)])) {
+            if (ownedSet.has(k)) out[k] = Math.max(am[k] ?? 1, bm[k] ?? 1);
+        }
+        return out;
+    };
+
     return {
         completedLessons: [...new Set([...a.completedLessons, ...b.completedLessons])],
         badges: [...new Set([...a.badges, ...b.badges])],
         tasksDone,
         quizScores,
+        ownedItems,
+        itemLevels: mergeLevelMap(a.itemLevels, b.itemLevels),
+        itemSkins: mergeLevelMap(a.itemSkins, b.itemSkins),
+        equippedItems: [...new Set([...a.equippedItems, ...b.equippedItems])].filter(id => ownedSet.has(id)).slice(0, 5),
+        bonusCoins: Math.max(a.bonusCoins, b.bonusCoins),
         updatedAt: Math.max(a.updatedAt, b.updatedAt)
     };
 }
@@ -78,7 +114,12 @@ function coreOf(s) {
         completedLessons: n.completedLessons,
         badges: n.badges,
         tasksDone: n.tasksDone,
-        quizScores: n.quizScores
+        quizScores: n.quizScores,
+        ownedItems: n.ownedItems,
+        itemLevels: n.itemLevels,
+        itemSkins: n.itemSkins,
+        equippedItems: n.equippedItems,
+        bonusCoins: n.bonusCoins
     };
 }
 
