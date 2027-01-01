@@ -82,7 +82,7 @@ body.lab-mode {
     position: relative;
     width: 100%;
     height: 100%;
-    background: radial-gradient(circle at 50% 38%, #2e3b6e 0%, #1b2242 58%, #101429 100%);
+    background: radial-gradient(circle at 50% 42%, #2a2438 0%, #181c34 60%, #0d1120 100%);
     overflow: hidden;
 }
 
@@ -286,3 +286,161 @@ body.lab-mode {
    button/input mặc định của trình duyệt dùng chữ đen + font hệ thống,
    khiến chữ trên nền tối không đọc được. Cho chúng kế thừa màu & font.
    --------------------------------------------------------------------- */
+
+
+/* =====================================================================
+   QUẦNG SÁNG NEON CYBERPUNK PHÍA SAU CHIP-BOT (trang chủ)
+   ===================================================================== */
+.robot-glow {
+    position: absolute;
+    left: 50%;
+    top: 56%;
+    width: 430px;
+    aspect-ratio: 1 / 0.92;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    background:
+        radial-gradient(ellipse at 50% 50%,
+            rgba(0, 240, 255, 0.55) 0%,
+            rgba(0, 240, 255, 0.28) 26%,
+            rgba(157, 78, 221, 0.34) 48%,
+            rgba(255, 0, 127, 0.22) 66%,
+            rgba(255, 0, 127, 0) 78%);
+    filter: blur(22px);
+    animation: robotGlowPulse 4.2s ease-in-out infinite;
+}
+
+/* Vòng neon mảnh bao quanh quầng sáng cho cảm giác hologram */
+.robot-glow::after {
+    content: '';
+    position: absolute;
+    inset: 16%;
+    border-radius: 50%;
+    border: 2px solid rgba(0, 240, 255, 0.35);
+    box-shadow: 0 0 24px rgba(0, 240, 255, 0.45), inset 0 0 24px rgba(157, 78, 221, 0.35);
+    opacity: 0.7;
+}
+
+@keyframes robotGlowPulse {
+    0%, 100% { opacity: 0.78; transform: translate(-50%, -50%) scale(1); }
+    50% { opacity: 1; transform: translate(-50%, -50%) scale(1.07); }
+}
+
+
+/* =====================================================================
+   QUẦNG SÁNG NEON LUÔN HIỆN QUANH CHIP-BOT + VẬT PHẨM (không cần hover)
+   Filter drop-shadow trên #robotSvg áp cho cả robot sprite lẫn các lớp
+   vật phẩm nằm bên trong nên mọi thứ đều có viền neon cyan → tím → hồng.
+   ===================================================================== */
+#robotSvg {
+    animation: robotFloat 3.2s ease-in-out infinite, robotNeonGlow 3.8s ease-in-out infinite;
+}
+
+@keyframes robotNeonGlow {
+    0%, 100% {
+        filter:
+            drop-shadow(0 0 7px rgba(0, 240, 255, 0.70))
+            drop-shadow(0 0 18px rgba(157, 78, 221, 0.50))
+            drop-shadow(0 0 32px rgba(255, 0, 127, 0.30));
+    }
+    50% {
+        filter:
+            drop-shadow(0 0 11px rgba(0, 240, 255, 0.95))
+            drop-shadow(0 0 26px rgba(157, 78, 221, 0.70))
+            drop-shadow(0 0 44px rgba(255, 0, 127, 0.48));
+    }
+}
+
+
+/* =====================================================================
+   STAGE PHÒNG LAB — khớp ảnh nền assets/home-bg.png (1280×768)
+   Toàn bộ nội dung đặt theo toạ độ pixel của ảnh rồi scale vừa khung.
+   ===================================================================== */
+#labStageWrap {
+    position: relative;
+    overflow: hidden;
+}
+
+#labStage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1280px;
+    height: 768px;
+    transform-origin: top left;
+    background: url("assets/home-bg.png") center / 100% 100% no-repeat;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* Các cổng tương tác đặt đè lên đồ vật trong ảnh nền */
+.stage-hotspot {
+    position: absolute;
+    width: 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 15;
+}
+
+.stage-hotspot > div:first-child {
+    white-space: nowrap;
+}
+
+.stage-hotspot svg {
+    width: 104px;
+    height: 104px;
+}
+
+/* Bong bóng thoại phía trên Chip-Bot */
+.stage-bubble {
+    position: absolute;
+    left: 50%;
+    top: 80px;
+    width: 430px;
+    transform: translateX(-50%);
+    z-index: 25;
+}
+
+/* Chip-Bot đứng trên bệ tròn phát sáng giữa phòng */
+.stage-robot {
+    position: absolute;
+    left: 530px;
+    top: 292px;
+    width: 250px;
+    height: 250px;
+    z-index: 20;
+}
+
+#robotSvg {
+    width: 100%;
+    height: 100%;
+}
+
+.stage-robot .robot-shadow {
+    position: absolute;
+    left: 50%;
+    bottom: -14px;
+    transform: translateX(-50%);
+    width: 170px;
+    height: 16px;
+    margin: 0;
+    background: #090d1c;
+    opacity: 0.65;
+    border-radius: 999px;
+}
+
+.stage-robot .equip-badge {
+    position: absolute;
+    left: 50%;
+    top: 262px;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    margin: 0;
+}
+
+.stage-robot .equip-badge:hover {
+    transform: translateX(-50%) translateY(-2px);
+}

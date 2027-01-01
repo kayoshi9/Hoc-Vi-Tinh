@@ -20,6 +20,7 @@
         { id: "taskmgr", name: "Task Manager", icon: "📊" },
         { id: "edge", name: "Microsoft Edge", icon: "🌐" },
         { id: "store", name: "Microsoft Store", icon: "🛍️" },
+        { id: "control", name: "Control Panel", icon: "🗄️" },
         { id: "recycle", name: "Recycle Bin", icon: "🗑️" }
     ];
 
@@ -82,6 +83,16 @@
         snapped: {},
         explorerPath: "This PC",
         extensionsShown: false,
+        expClipboard: null,
+        explorerSearch: "",
+        defaultApps: { txt: "Notepad", png: "Paint", mp3: "Groove Music", html: "Microsoft Edge", pdf: "Microsoft Edge" },
+        startupApps: [
+            { name: "Microsoft Edge", publisher: "Microsoft", enabled: true, impact: "Trung bình" },
+            { name: "OneDrive", publisher: "Microsoft", enabled: true, impact: "Cao" },
+            { name: "Spotify", publisher: "Spotify AB", enabled: true, impact: "Cao" },
+            { name: "Discord", publisher: "Discord Inc.", enabled: true, impact: "Cao" },
+            { name: "Adobe Reader", publisher: "Adobe", enabled: false, impact: "Thấp" }
+        ],
         settingsSection: "system",
         settingsPage: "display",
         darkMode: false,
@@ -465,6 +476,22 @@
         return tops.reduce((a, b) => Number(a.style.zIndex) > Number(b.style.zIndex) ? a : b) === win;
     }
 
+    function topWindowId() {
+        const ids = Object.keys(state.openApps).filter(id => !state.minimized[id] && state.openApps[id]);
+        if (!ids.length) return null;
+        return ids.reduce((a, b) => Number(state.openApps[a].style.zIndex) > Number(state.openApps[b].style.zIndex) ? a : b);
+    }
+
+    // Chuyển sang cửa sổ kế tiếp (mô phỏng Alt + Tab)
+    function cycleWindows() {
+        const ids = Object.keys(state.openApps);
+        if (ids.length < 2) return null;
+        const cur = topWindowId();
+        const next = ids[(ids.indexOf(cur) + 1) % ids.length];
+        focusWindow(next);
+        return next;
+    }
+
     function focusWindow(appId) {
         const win = state.openApps[appId];
         if (!win) return;
@@ -845,10 +872,33 @@
             if (!e.target.closest("#ctx-menu")) hideContextMenu();
         });
         document.addEventListener("keydown", e => {
-            if (e.key === "Escape") {
+            const key = (e.key || "").toLowerCase();
+            if (e.key === "Escape" && !e.ctrlKey && !e.shiftKey && !e.altKey) {
                 hideStart();
                 hideContextMenu();
                 hideCelebrate();
+                return;
+            }
+            // Phím tắt Windows 10 mô phỏng được (Bài 13)
+            if (e.ctrlKey && e.shiftKey && key === "escape") {
+                e.preventDefault();
+                openApp("taskmgr");
+                fire("shortcut-press", { combo: "ctrl-shift-esc" });
+                toast("Phím tắt: Ctrl + Shift + Esc → Task Manager.", 2600);
+                return;
+            }
+            if (e.altKey && key === "tab") {
+                e.preventDefault();
+                const nextApp = cycleWindows();
+                fire("shortcut-press", { combo: "alt-tab", app: nextApp });
+                return;
+            }
+            if (e.altKey && key === "f4") {
+                const topId = topWindowId();
+                if (!topId) return;
+                e.preventDefault();
+                closeWindow(topId);
+                fire("shortcut-press", { combo: "alt-f4", app: topId });
             }
         });
         // Cập nhật mission khi mở app đầu tiên
@@ -869,6 +919,8 @@
         minimizeWindow,
         restoreWindow,
         focusWindow,
+        topWindowId,
+        cycleWindows,
         toggleMaximize,
         snapWindow,
         refreshApp,

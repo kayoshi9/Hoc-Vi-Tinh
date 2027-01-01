@@ -35,7 +35,11 @@
                     <button data-act="view" class="${S.extensionsShown ? "on" : ""}">👁 Extensions: ${S.extensionsShown ? "ON" : "OFF"}</button>
                     <button data-act="sort">↕ Sort</button>
                     <button data-act="props">ℹ Properties</button>
+                    <button data-act="copy">📋 Copy</button>
+                    <button data-act="cut">✂ Cut</button>
+                    <button data-act="paste">📌 Paste</button>
                     <button data-act="delete">🗑 Delete</button>
+                    <input id="exp-search" class="exp-search" placeholder="🔍 Tìm trong This PC" value="${esc(S.explorerSearch || "")}">
                     <div class="exp-address" id="exp-address"></div>
                 </div>
                 <div class="exp-main">
@@ -54,20 +58,26 @@
                 const b = document.createElement("button");
                 b.className = S.explorerPath === p.path ? "active" : "";
                 b.innerHTML = `<span>${p.icon}</span><span>${p.label}</span>`;
-                b.onclick = () => { S.explorerPath = p.path; renderExplorer(body, win); firePath(); };
+                b.onclick = () => { S.explorerSearch = ""; S.explorerPath = p.path; renderExplorer(body, win); firePath(); };
                 navEl.appendChild(b);
             });
             navEl.insertAdjacentHTML("beforeend", `<div class="nav-title">This PC</div>`);
             const b = document.createElement("button");
             b.className = S.explorerPath === "This PC" ? "active" : "";
             b.innerHTML = `<span>💻</span><span>This PC</span>`;
-            b.onclick = () => { S.explorerPath = "This PC"; renderExplorer(body, win); firePath(); };
+            b.onclick = () => { S.explorerSearch = ""; S.explorerPath = "This PC"; renderExplorer(body, win); firePath(); };
             navEl.appendChild(b);
         }
         function firePath() {
             Sim.fire("explorer-navigate", { path: S.explorerPath });
         }
         function renderAddress() {
+            if (S.explorerSearch) {
+                addrEl.innerHTML = `<span class="crumb">🔍 Kết quả cho “${esc(S.explorerSearch)}” — bấm để xóa tìm kiếm</span>`;
+                const c = $(".crumb", addrEl);
+                if (c) c.onclick = () => { S.explorerSearch = ""; refresh("explorer"); Sim.fire("explorer-search", { query: "", results: 0 }); };
+                return;
+            }
             const parts = S.explorerPath.split("/");
             let html = `<span class="crumb" data-path="This PC">💻 This PC</span>`;
             let acc = "";
@@ -78,7 +88,7 @@
             });
             addrEl.innerHTML = html;
             $$(".crumb", addrEl).forEach(c => {
-                c.onclick = () => { S.explorerPath = c.dataset.path; renderExplorer(body, win); firePath(); };
+                c.onclick = () => { S.explorerSearch = ""; S.explorerPath = c.dataset.path; renderExplorer(body, win); firePath(); };
             });
         }
         function sortEntries(list) {
@@ -108,9 +118,21 @@
             });
             Sim.fire("explorer-properties", { name: entry.name });
         }
+        function openWith(entry) {
+            const ext = entry.type === "file" ? Sim.extOf(entry.name) : "";
+            const current = S.defaultApps[ext] || "ứng dụng mặc định của Windows";
+            Sim.dialog({
+                title: "Open with",
+                body: `Chọn ứng dụng để mở <b>${esc(entry.name)}</b>.<br><span style="color:#605E5C">Hiện tại tệp .${esc(ext || "—")} được mở bằng <b>${esc(current)}</b>. Đổi mặc định trong Settings → Apps → Default apps.</span>`,
+                okText: "Mở ngay",
+                onOk: () => openEntry(entry)
+            });
+            Sim.fire("explorer-open-with", { name: entry.name, ext: ext });
+        }
+
         function deleteEntry(entry) {
             if (entry.type !== "file") { Sim.toast("Chỉ xóa tệp trong mô phỏng này."); return; }
-            Sim.deleteFile(entry.name, S.explorerPath);
+            Sim.deleteFile(entry.name, entry.folder || S.explorerPath);
             Sim.toast("Đã chuyển " + entry.name + " vào Recycle Bin.");
             Sim.fire("explorer-delete", { name: entry.name });
             refresh("explorer");
@@ -140,6 +162,50 @@
                 }
             });
         }
+        function copyEntry(entry, mode) {
+            if (!entry) { Sim.toast("Hãy chọn một tệp hoặc thư mục trước."); return; }
+            if (entry.type === "drive") { Sim.toast("Không sao chép ổ đĩa trong mô phỏng."); return; }
+            const from = entry.folder || S.explorerPath;
+            S.expClipboard = {
+                name: entry.name,
+                type: entry.type,
+                from: from,
+                mode: mode
+            };
+            Sim.toast(mode === "cut"
+                ? "Đã CẮT " + entry.name + ". Chuyển sang thư mục đích rồi bấm Paste."
+                : "Đã SAO CHÉP " + entry.name + ". Chuyển sang thư mục đích rồi bấm Paste.");
+            Sim.fire(mode === "cut" ? "explorer-cut" : "explorer-copy", { name: entry.name });
+        }
+
+        function pasteEntry() {
+            const clip = S.expClipboard;
+            if (!clip) { Sim.toast("Clipboard đang trống. Hãy Copy hoặc Cut một mục trước."); return; }
+            const dest = S.explorerPath === "This PC" ? "Desktop" : S.explorerPath;
+            if (dest === clip.from) { Sim.toast("Đây vẫn là thư mục cũ. Hãy chuyển sang thư mục đích khác rồi dán."); return; }
+            if (clip.type === "folder") { Sim.toast("Mô phỏng chỉ sao chép / di chuyển tệp."); return; }
+            const src = Sim.findFile(clip.name, clip.from);
+            if (!src) { S.expClipboard = null; Sim.toast("Không tìm thấy tệp gốc nữa."); return; }
+            let name = clip.name;
+            if (clip.mode === "copy") {
+                const dot = name.lastIndexOf(".");
+                const base = dot > 0 ? name.slice(0, dot) : name;
+                const ext = dot > 0 ? name.slice(dot) : "";
+                let n = 1;
+                while (Sim.findFile(name, dest)) { name = base + " (" + n + ")" + ext; n++; }
+                Sim.addFile({ name: name, folder: dest, size: src.size, content: src.content });
+                Sim.toast("Đã DÁN bản sao " + name + " vào " + dest + ". Tệp gốc vẫn còn.");
+                Sim.fire("explorer-paste", { name: name, mode: "copy", to: dest });
+            } else {
+                if (Sim.findFile(name, dest)) { Sim.toast("Thư mục đích đã có tệp cùng tên."); return; }
+                src.folder = dest;
+                S.expClipboard = null;
+                Sim.toast("Đã DI CHUYỂN " + name + " sang " + dest + ". Tệp gốc không còn ở chỗ cũ.");
+                Sim.fire("explorer-paste", { name: name, mode: "cut", to: dest });
+            }
+            refresh("explorer");
+        }
+
         function openEntry(entry) {
             if (entry.type === "folder") {
                 S.explorerPath = entry.path;
@@ -171,17 +237,39 @@
                 Sim.toast("Windows sẽ mở " + entry.name + " bằng ứng dụng phù hợp (mô phỏng).");
             }
         }
+        function matchQuery(name, q) {
+            if (!/[?*]/.test(q)) return name.toLowerCase().includes(q.toLowerCase());
+            const src = q.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".");
+            try { return new RegExp("^" + src + "$", "i").test(name); } catch (e) { return false; }
+        }
+
         function renderFiles() {
-            const entries = sortEntries(Sim.getEntries(S.explorerPath));
+            const q = (S.explorerSearch || "").trim().toLowerCase();
+            const searching = !!q;
+            let entries;
+            if (searching) {
+                const folderHits = Sim.state.folders
+                    .filter(p => matchQuery(Sim.baseName(p), q))
+                    .map(p => ({ name: Sim.baseName(p), type: "folder", icon: "📁", path: p }));
+                const fileHits = Sim.state.files
+                    .filter(f => matchQuery(f.name, q))
+                    .map(f => ({ name: f.name, type: "file", icon: Sim.iconFor(f.name), size: f.size, folder: f.folder }));
+                entries = folderHits.concat(fileHits);
+            } else {
+                entries = sortEntries(Sim.getEntries(S.explorerPath));
+            }
             filesEl.innerHTML = "";
             if (!entries.length) {
-                filesEl.innerHTML = `<div class="exp-empty">Thư mục này đang trống.<br>Bấm 📁 New folder để tạo thư mục mới.</div>`;
+                filesEl.innerHTML = searching
+                    ? `<div class="exp-empty">Không tìm thấy mục nào có tên chứa “${esc(S.explorerSearch)}”.<br>Hãy thử từ khóa ngắn hơn.</div>`
+                    : `<div class="exp-empty">Thư mục này đang trống.<br>Bấm 📁 New folder để tạo thư mục mới.</div>`;
             }
             entries.forEach(entry => {
                 const el = document.createElement("div");
                 el.className = "exp-item";
-                const label = entry.type === "file" && !S.extensionsShown ? removeExt(entry.name) : entry.name;
-                el.innerHTML = `<span class="ico">${entry.icon || Sim.iconFor(entry.name)}</span><span>${esc(label)}</span>`;
+                const label = entry.type === "file" && !S.extensionsShown && !searching ? removeExt(entry.name) : entry.name;
+                const where = searching ? `<span class="exp-path">${esc(entry.folder || entry.path || "")}</span>` : "";
+                el.innerHTML = `<span class="ico">${entry.icon || Sim.iconFor(entry.name)}</span><span>${esc(label)}</span>${where}`;
                 el.title = entry.name;
                 el.addEventListener("click", e => {
                     e.stopPropagation();
@@ -195,6 +283,7 @@
                     selected.entry = entry;
                     Sim.showContextMenu(e.clientX, e.clientY, [
                         { label: "Open", icon: "📂", action: () => openEntry(entry) },
+                        { label: "Open with", icon: "🗂️", action: () => openWith(entry) },
                         { label: "Rename", icon: "✏️", action: () => renameEntry(entry) },
                         { label: "Properties", icon: "ℹ️", action: () => showProperties(entry) },
                         { sep: true },
@@ -204,7 +293,9 @@
                 filesEl.appendChild(el);
             });
             const status = $("#exp-status", body);
-            if (status) status.textContent = entries.length + " item" + (entries.length === 1 ? "" : "s");
+            if (status) status.textContent = searching
+                ? entries.length + " kết quả cho “" + S.explorerSearch + "”"
+                : entries.length + " item" + (entries.length === 1 ? "" : "s");
         }
 
         renderNav();
@@ -264,6 +355,43 @@
             if (!selected.entry) { Sim.toast("Hãy chọn một tệp hoặc thư mục trước."); return; }
             showProperties(selected.entry);
         };
+        const searchEl = $("#exp-search", body);
+        if (searchEl) {
+            searchEl.addEventListener("keydown", e => {
+                if (e.key === "Enter") {
+                    S.explorerSearch = searchEl.value.trim();
+                    const q = S.explorerSearch.toLowerCase();
+                    let count = 0;
+                    if (q) {
+                        count += Sim.state.files.filter(f => matchQuery(f.name, q)).length;
+                        count += Sim.state.folders.filter(p => matchQuery(Sim.baseName(p), q)).length;
+                    }
+                    refresh("explorer");
+                    Sim.fire("explorer-search", { query: S.explorerSearch, results: count });
+                } else if (e.key === "Escape") {
+                    S.explorerSearch = "";
+                    refresh("explorer");
+                    Sim.fire("explorer-search", { query: "", results: 0 });
+                }
+            });
+        }
+
+        $("[data-act=copy]", body).onclick = () => copyEntry(selected.entry, "copy");
+        $("[data-act=cut]", body).onclick = () => copyEntry(selected.entry, "cut");
+        $("[data-act=paste]", body).onclick = () => pasteEntry();
+
+        // Ctrl + C / Ctrl + X / Ctrl + V khi File Explorer đang là cửa sổ trên cùng
+        if (win._expKeyHandler) document.removeEventListener("keydown", win._expKeyHandler);
+        win._expKeyHandler = e => {
+            if (!e.ctrlKey || e.altKey) return;
+            if (!Sim.state.openApps.explorer) return;
+            if (Sim.topWindowId && Sim.topWindowId() !== "explorer") return;
+            const k = (e.key || "").toLowerCase();
+            if (k === "c" && selected.entry) { e.preventDefault(); copyEntry(selected.entry, "copy"); }
+            else if (k === "x" && selected.entry) { e.preventDefault(); copyEntry(selected.entry, "cut"); }
+            else if (k === "v") { e.preventDefault(); pasteEntry(); }
+        };
+        document.addEventListener("keydown", win._expKeyHandler);
         $("[data-act=delete]", body).onclick = () => {
             if (!selected.entry) { Sim.toast("Hãy chọn một tệp trước khi xóa."); return; }
             deleteEntry(selected.entry);
@@ -567,7 +695,8 @@
             { section: "devices", label: "Devices", icon: "🖱️", pages: [["mouse", "Mouse"], ["typing", "Typing"], ["printers", "Printers & scanners"]] },
             { section: "personalization", label: "Personalization", icon: "🎨", pages: [["background", "Background"], ["colors", "Colors"], ["themes", "Themes"], ["lockscreen", "Lock screen"]] },
             { section: "accounts", label: "Accounts", icon: "👤", pages: [["info", "Your info"], ["signin", "Sign-in options"]] },
-            { section: "update", label: "Update & Security", icon: "🛡️", pages: [["update", "Windows Update"], ["security", "Windows Security"]] }
+            { section: "update", label: "Update & Security", icon: "🛡️", pages: [["update", "Windows Update"], ["security", "Windows Security"]] },
+            { section: "apps", label: "Apps", icon: "📦", pages: [["defaults", "Default apps"], ["startup", "Startup"], ["optional", "Optional features"]] }
         ];
         let sec = NAV.find(n => n.section === S.settingsSection) || NAV[0];
         if (!sec.pages.some(p => p[0] === S.settingsPage)) S.settingsPage = sec.pages[0][0];
@@ -612,13 +741,20 @@
             holder.innerHTML = `
                 <div class="set-row"><div class="lab"><b>Display resolution</b><span>Độ phân giải màn hình</span></div>
                     <select id="set-res"><option selected>1920 × 1080 (Recommended)</option><option>1366 × 768</option><option>1600 × 900</option><option>1280 × 720</option></select></div>
-                <div class="set-row"><div class="lab"><b>Scale and layout</b><span>Tỉ lệ hiển thị</span></div><select><option>100% (Recommended)</option><option>125%</option><option>150%</option></select></div>
+                <div class="set-row"><div class="lab"><b>Scale and layout</b><span>Tỉ lệ hiển thị</span></div><select id="set-scale"><option>100% (Recommended)</option><option>125%</option><option>150%</option></select></div>
                 <div class="set-row"><div class="lab"><b>Display orientation</b><span>Hướng màn hình</span></div><select><option>Landscape</option><option>Portrait</option></select></div>
                 <div class="set-row"><div class="lab"><b>Night light</b><span>Giảm ánh sáng xanh buổi tối</span></div><button class="toggle" id="set-night"></button></div>
                 <div class="set-row"><div class="lab"><b>Advanced display settings</b><span>Tần số quét (Hz)</span></div><button class="btn-sim" id="set-adv">Open</button></div>`;
             $("#set-res", holder).onchange = e => { Sim.toast("Đã đổi độ phân giải (mô phỏng): " + e.target.value); Sim.fire("settings-display", { value: e.target.value }); };
             $("#set-night", holder).onclick = e => { e.currentTarget.classList.toggle("on"); Sim.fire("settings-display", { nightLight: e.currentTarget.classList.contains("on") }); };
-            $("#set-adv", holder).onclick = () => Sim.dialog({ title: "Advanced display", body: "Tần số quét hiện tại: <b>60 Hz</b><br>Độ phân giải: <b>1920 × 1080</b><br>Màn hình sẽ mượt hơn khi tần số quét cao.", okText: "OK" });
+            $("#set-scale", holder).onchange = e => {
+                Sim.toast("Đã đổi tỉ lệ hiển thị: " + e.target.value + " (mô phỏng).");
+                Sim.fire("settings-display", { scale: e.target.value });
+            };
+            $("#set-adv", holder).onclick = () => {
+                Sim.dialog({ title: "Advanced display", body: "Tần số quét hiện tại: <b>60 Hz</b><br>Độ phân giải: <b>1920 × 1080</b><br>Màn hình sẽ mượt hơn khi tần số quét cao (120 Hz / 144 Hz).", okText: "OK" });
+                Sim.fire("settings-display-advanced", { hz: 60 });
+            };
         } else if (page === "about") {
             holder.innerHTML = `
                 <div class="spec-box">
@@ -646,6 +782,7 @@
         } else if (page === "storage") {
             holder.innerHTML = `
                 <div class="set-row"><div class="lab"><b>Storage sense</b><span>Tự dọn dẹp tệp tạm</span></div><button class="toggle on" id="set-sense"></button></div>
+                <div class="set-row"><div class="lab"><b>Temporary files</b><span>Tệp tạm có thể xóa an toàn</span></div><button class="btn-sim" id="set-clean">Clean now</button></div>
                 <div class="spec-box">
                     <b>Local Disk (C:)</b> — 256 GB<br>
                     Apps &amp; features: 42.1 GB
@@ -656,13 +793,41 @@
                     <div class="bar"><div style="width:26%"></div></div>
                     System &amp; reserved: 34.6 GB
                     <div class="bar"><div style="width:50%"></div></div>
-                    <div style="margin-top:8px">Free space: <b>84 GB</b></div>
+                    <div style="margin-top:8px;color:#605E5C">Tệp tạm: <b id="tmp-size">4.8 GB</b></div>
+                    <div style="margin-top:4px">Free space: <b id="free-space">84 GB</b></div>
                 </div>`;
-            $("#set-sense", holder).onclick = e => { e.currentTarget.classList.toggle("on"); Sim.fire("settings-storage"); };
+            $("#set-sense", holder).onclick = e => {
+                e.currentTarget.classList.toggle("on");
+                Sim.toast("Storage Sense: " + (e.currentTarget.classList.contains("on") ? "ON" : "OFF"));
+                Sim.fire("settings-storage");
+            };
+            $("#set-clean", holder).onclick = () => {
+                const tmp = $("#tmp-size", holder);
+                const free = $("#free-space", holder);
+                const freed = parseFloat((tmp ? tmp.textContent : "4.8") === "0 GB" ? "0" : (tmp ? tmp.textContent : "4.8"));
+                if (!freed) { Sim.toast("Không còn tệp tạm nào để dọn."); return; }
+                Sim.toast("Đang dọn dẹp tệp tạm...");
+                setTimeout(() => {
+                    if (tmp) tmp.textContent = "0 GB";
+                    if (free) free.textContent = (84 + freed).toFixed(0) + " GB";
+                    Sim.toast("Đã dọn " + freed + " GB tệp tạm. Ổ C: nhẹ hơn rồi!");
+                    Sim.fire("storage-clean", { freed: freed });
+                }, 900);
+            };
         } else if (page === "sound") {
             holder.innerHTML = `<div class="set-row"><div class="lab"><b>Master volume</b><span>Âm lượng loa</span></div><input type="range" min="0" max="100" value="65" id="set-vol"></div>
-                <div class="set-row"><div class="lab"><b>Output</b><span>Thiết bị phát âm thanh</span></div><select><option>Speakers (Realtek)</option><option>Headphones</option></select></div>`;
+                <div class="set-row"><div class="lab"><b>Output</b><span>Thiết bị phát âm thanh</span></div><select id="set-output"><option>Speakers (Realtek)</option><option>Headphones</option></select></div>
+                <div class="set-row"><div class="lab"><b>Input — Microphone</b><span>Micro của máy hoặc tai nghe</span></div><select id="set-mic"><option>Microphone Array (Realtek)</option><option>Headset Microphone</option><option>Không có micro</option></select></div>
+                <div class="set-row"><div class="lab"><b>Microphone level</b><span>Độ nhạy thu âm</span></div><input type="range" min="0" max="100" value="50" id="set-miclevel"></div>
+                <div class="set-row"><div class="lab"><b>Test your microphone</b><span>Nói thử để xem máy có thu được không</span></div><button class="btn-sim" id="set-mictest">Test</button></div>`;
             $("#set-vol", holder).oninput = e => { if (e.target.value > 85) Sim.toast("Âm lượng lớn có thể ảnh hưởng thính giác!"); Sim.fire("settings-sound", { volume: e.target.value }); };
+            $("#set-output", holder).onchange = e => { Sim.toast("Thiết bị phát: " + e.target.value); Sim.fire("settings-sound", { output: e.target.value }); };
+            $("#set-mic", holder).onchange = e => { Sim.toast("Micro đã chọn: " + e.target.value); Sim.fire("settings-sound", { mic: e.target.value }); };
+            $("#set-miclevel", holder).oninput = e => Sim.fire("settings-sound", { micLevel: e.target.value });
+            $("#set-mictest", holder).onclick = () => {
+                Sim.dialog({ title: "Test your microphone", body: "Mô phỏng: hãy nói một câu, thanh mức âm lượng sẽ nhảy nếu micro hoạt động.<br><span style=\"color:#605E5C\">Nếu thanh không nhảy: kiểm tra micro đã cắm, hoặc chọn lại thiết bị ở mục Input.</span>", okText: "Đã hiểu" });
+                Sim.fire("settings-mic-test");
+            };
         } else if (page === "mouse") {
             holder.innerHTML = `
                 <div class="set-row"><div class="lab"><b>Select your primary button</b><span>Nút chuột chính</span></div><select id="set-primary"><option>Left</option><option>Right</option></select></div>
@@ -690,7 +855,7 @@
                 ${bgs.map((b, i) => `<button data-bg="${i}" style="height:76px;border:2px solid ${i === 0 ? "var(--win-blue)" : "#D2D0CE"};border-radius:6px;background:${b[0]};color:#fff;font-size:.7rem;cursor:pointer">${b[1]}</button>`).join("")}
                 </div>
                 <div class="set-row"><div class="lab"><b>Choose a fit</b><span>Cách hiển thị hình nền</span></div><select><option>Fill</option><option>Fit</option><option>Tile</option><option>Center</option></select></div>
-                <div class="set-row"><div class="lab"><b>Dark mode</b><span>Giao diện tối</span></div><button class="toggle ${S.darkMode ? "on" : ""}" id="set-dark"></button></div>`;
+                `;
             $$("[data-bg]", holder).forEach(b => {
                 b.onclick = () => {
                     const bg = bgs[Number(b.dataset.bg)][0];
@@ -699,15 +864,10 @@
                     Sim.fire("theme-change", { background: bg });
                 };
             });
-            $("#set-dark", holder).onclick = e => {
-                S.darkMode = !S.darkMode;
-                e.currentTarget.classList.toggle("on", S.darkMode);
-                Sim.toast("Dark mode: " + (S.darkMode ? "ON" : "OFF") + " (mô phỏng)");
-                Sim.fire("theme-change", { dark: S.darkMode });
-            };
         } else if (page === "colors") {
             holder.innerHTML = `<div class="set-row"><div class="lab"><b>Accent color</b><span>Màu nhấn của Windows</span></div>
                 <div style="display:flex;gap:6px">${["#0078D7", "#107C41", "#D13438", "#8E24AA", "#FB8C00"].map(c => `<button data-accent="${c}" style="width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #8A8886;background:${c};cursor:pointer"></button>`).join("")}</div></div>
+                <div class="set-row"><div class="lab"><b>Choose your default app mode</b><span>Chế độ sáng / tối cho ứng dụng</span></div><button class="toggle ${S.darkMode ? "on" : ""}" id="set-dark" title="Dark mode"></button></div>
                 <div class="set-row"><div class="lab"><b>Transparency effects</b><span>Hiệu ứng trong suốt</span></div><button class="toggle on"></button></div>`;
             $$("[data-accent]", holder).forEach(b => {
                 b.onclick = () => {
@@ -716,12 +876,59 @@
                     Sim.fire("theme-change", { accent: b.dataset.accent });
                 };
             });
+            $("#set-dark", holder).onclick = e => {
+                S.darkMode = !S.darkMode;
+                e.currentTarget.classList.toggle("on", S.darkMode);
+                Sim.toast("Dark mode: " + (S.darkMode ? "ON" : "OFF") + " (mô phỏng)");
+                Sim.fire("theme-change", { dark: S.darkMode });
+            };
         } else if (page === "themes") {
             holder.innerHTML = `<div class="spec-box"><b>Windows (light)</b> — chủ đề mặc định<br><b>Windows (dark)</b> — giao diện tối<br><b>Contrast themes</b> — tăng tương phản cho người khiếm thị</div>
                 <div class="set-row"><div class="lab"><b>Theme settings</b><span>Âm thanh, màu, con trỏ</span></div><button class="btn-sim">Open</button></div>`;
         } else if (page === "lockscreen") {
             holder.innerHTML = `<div class="spec-box" style="text-align:center;font-size:1.1rem;padding:34px">🕘 09:41<br><span style="font-size:.75rem;color:#605E5C">Thứ Hai, 15/01/2025</span></div>
                 <div class="set-row"><div class="lab"><b>Background</b><span>Hình nền màn hình khóa</span></div><select><option>Windows spotlight</option><option>Picture</option><option>Solid color</option></select></div>`;
+        } else if (page === "defaults") {
+            const options = {
+                txt: ["Notepad", "WordPad", "Microsoft Edge"],
+                png: ["Paint", "Photos", "Microsoft Edge"],
+                mp3: ["Groove Music", "Movies & TV"],
+                html: ["Microsoft Edge", "Google Chrome"],
+                pdf: ["Microsoft Edge", "Adobe Reader"]
+            };
+            holder.innerHTML = `<div class="spec-box" style="margin-bottom:10px">Ứng dụng mặc định là ứng dụng Windows tự mở khi bé nháy đúp một tệp. Mỗi đuôi tệp có thể có một ứng dụng mặc định riêng.</div>` +
+                Object.keys(options).map(ext => `<div class="set-row"><div class="lab"><b>.${ext}</b><span>${esc(S.defaultApps[ext] || "chưa đặt")}</span></div><select data-ext="${ext}">${options[ext].map(a => `<option ${S.defaultApps[ext] === a ? "selected" : ""}>${esc(a)}</option>`).join("")}</select></div>`).join("") +
+                `<div class="set-row"><div class="lab"><b>Reset to Microsoft recommended defaults</b><span>Đưa mọi thứ về như ban đầu</span></div><button class="btn-sim" id="set-defreset">Reset</button></div>`;
+            $$("[data-ext]", holder).forEach(sel => {
+                sel.onchange = () => {
+                    S.defaultApps[sel.dataset.ext] = sel.value;
+                    Sim.toast("Đã đặt " + sel.value + " làm ứng dụng mặc định cho tệp ." + sel.dataset.ext + ".");
+                    Sim.fire("settings-default-app", { ext: sel.dataset.ext, app: sel.value });
+                    renderSettings(body, win);
+                };
+            });
+            $("#set-defreset", holder).onclick = () => {
+                S.defaultApps = { txt: "Notepad", png: "Paint", mp3: "Groove Music", html: "Microsoft Edge", pdf: "Microsoft Edge" };
+                Sim.toast("Đã đưa ứng dụng mặc định về như Microsoft đề xuất.");
+                Sim.fire("settings-default-app", { reset: true });
+                renderSettings(body, win);
+            };
+        } else if (page === "startup") {
+            holder.innerHTML = `<div class="spec-box" style="margin-bottom:10px">Ứng dụng khởi động cùng Windows càng nhiều thì máy khởi động càng chậm. Tắt những ứng dụng không cần dùng ngay khi bật máy.</div>` +
+                S.startupApps.map((a, i) => `<div class="set-row"><div class="lab"><b>${esc(a.name)}</b><span>${esc(a.publisher)} — ảnh hưởng khởi động: ${esc(a.impact)}</span></div><button class="toggle ${a.enabled ? "on" : ""}" data-startup="${i}" title="${a.enabled ? "Đang bật" : "Đang tắt"}"></button></div>`).join("");
+            $$("[data-startup]", holder).forEach(btn => {
+                btn.onclick = () => {
+                    const item = S.startupApps[Number(btn.dataset.startup)];
+                    item.enabled = !item.enabled;
+                    btn.classList.toggle("on", item.enabled);
+                    Sim.toast((item.enabled ? "Đã BẬT " : "Đã TẮT ") + item.name + " khi khởi động.");
+                    Sim.fire("settings-startup", { name: item.name, enabled: item.enabled });
+                };
+            });
+        } else if (page === "optional") {
+            holder.innerHTML = `<div class="spec-box">Optional features là các thành phần cài thêm (ví dụ gói ngôn ngữ, .NET Framework). Windows không cần chúng để chạy cơ bản — chỉ cài khi thật cần.</div>
+                <div class="set-row"><div class="lab"><b>Add a feature</b><span>Xem danh sách thành phần có thể cài</span></div><button class="btn-sim" id="set-optadd">View features</button></div>`;
+            $("#set-optadd", holder).onclick = () => Sim.dialog({ title: "Add a feature", body: "Mô phỏng: danh sách gói ngôn ngữ và công cụ bổ sung. Cài thêm sẽ chiếm dung lượng ổ C:.", okText: "Đã hiểu" });
         } else if (page === "info") {
             holder.innerHTML = `<div style="display:flex;gap:14px;align-items:center;margin-bottom:14px"><div style="font-size:2.6rem">🧑‍💻</div><div><b style="font-size:1rem">Coder Nhi</b><br><span style="font-size:.76rem;color:#605E5C">coder.nhi@example.com</span><br><span style="font-size:.72rem;color:#107C41">Administrator</span></div></div>
                 <div class="set-row"><div class="lab"><b>Your info</b><span>Tài khoản cục bộ trên máy này</span></div><button class="btn-sim" id="set-signout">Sign out</button></div>`;
@@ -848,13 +1055,18 @@
             requestAnimationFrame(draw);
         } else {
             holder.innerHTML = `<table class="tm-table">
-                <thead><tr><th>Name</th><th>Publisher</th><th>Status</th></tr></thead>
-                <tbody>
-                    <tr><td>Microsoft Edge</td><td>Microsoft</td><td>Enabled</td></tr>
-                    <tr><td>OneDrive</td><td>Microsoft</td><td>Disabled</td></tr>
-                    <tr><td>Spotify</td><td>Spotify AB</td><td>Disabled</td></tr>
-                </tbody></table>
+                <thead><tr><th>Name</th><th>Publisher</th><th>Status</th><th>Startup impact</th><th></th></tr></thead>
+                <tbody>${S.startupApps.map((a, i) => `<tr><td>${esc(a.name)}</td><td>${esc(a.publisher)}</td><td>${a.enabled ? "Enabled" : "Disabled"}</td><td>${esc(a.impact)}</td><td><button class="btn-sim" data-tm-startup="${i}" style="padding:3px 9px;font-size:.7rem">${a.enabled ? "Disable" : "Enable"}</button></td></tr>`).join("")}</tbody></table>
                 <div class="spec-box" style="margin-top:10px">Ứng dụng khởi động cùng Windows càng nhiều thì máy khởi động càng chậm. Bé có thể Disable những ứng dụng không cần thiết.</div>`;
+            $$("[data-tm-startup]", holder).forEach(btn => {
+                btn.onclick = () => {
+                    const item = S.startupApps[Number(btn.dataset.tmStartup)];
+                    item.enabled = !item.enabled;
+                    Sim.toast((item.enabled ? "Đã bật " : "Đã tắt ") + item.name + " khi khởi động.");
+                    Sim.fire("startup-toggle", { name: item.name, enabled: item.enabled });
+                    renderTaskManager(body, win);
+                };
+            });
         }
     }
 
@@ -1020,8 +1232,40 @@
         };
     }
 
+    /* =====================================================
+       CONTROL PANEL (Bài 19)
+       ===================================================== */
+    function renderControlPanel(body, win) {
+        const S = st();
+        const items = [
+            { id: "system", icon: "🖥️", title: "System and Security", sub: "Tên máy, CPU, RAM, Windows Update", section: "system", page: "about" },
+            { id: "devices", icon: "🖱️", title: "Hardware and Sound", sub: "Chuột, bàn phím, máy in, âm thanh", section: "devices", page: "mouse" },
+            { id: "programs", icon: "📦", title: "Programs", sub: "Ứng dụng mặc định, gỡ phần mềm", section: "apps", page: "defaults" },
+            { id: "accounts", icon: "👤", title: "User Accounts", sub: "Tài khoản, mật khẩu, PIN", section: "accounts", page: "info" },
+            { id: "appearance", icon: "🎨", title: "Appearance and Personalization", sub: "Hình nền, màu, chủ đề", section: "personalization", page: "background" }
+        ];
+        body.innerHTML = `
+            <div class="cp">
+                <div class="cp-head"><b>Control Panel</b><span>View by: Category — công cụ cài đặt cổ điển của Windows</span></div>
+                <div class="cp-grid">
+                    ${items.map(it => `<button class="cp-item" data-item="${it.id}"><span class="cp-ico">${it.icon}</span><span class="cp-txt"><b>${it.title}</b><span>${it.sub}</span></span></button>`).join("")}
+                </div>
+                <div class="spec-box" style="margin-top:10px">Control Panel vẫn dùng được trên Windows 10, nhưng Microsoft khuyến nghị dùng <b>Settings ⚙️</b> cho người dùng mới. Hai nơi này điều khiển cùng một hệ thống.</div>
+            </div>`;
+        $$("[data-item]", body).forEach(btn => {
+            btn.onclick = () => {
+                const it = items.find(x => x.id === btn.dataset.item);
+                Sim.openApp("settings");
+                Sim.settingsGo(it.section, it.page);
+                Sim.toast("Đã mở " + it.title + " trong Settings (cùng chức năng với Control Panel).");
+                Sim.fire("controlpanel-open", { item: it.id });
+            };
+        });
+    }
+
     window.SIM_APPS = {
         render: {
+            control: renderControlPanel,
             explorer: renderExplorer,
             notepad: renderNotepad,
             calculator: renderCalculator,

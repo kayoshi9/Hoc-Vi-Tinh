@@ -726,6 +726,8 @@ const LESSON_BADGES = {
     8: "Nhà Sưu Tầm Tệp Tin",
     9: "Hiệp Sĩ An Toàn Mạng",
     10: "Bậc Thầy Bản Đồ Máy Tính",
+    11: "Chủ Nhân Desktop",
+    14: "Thám Tử Đuôi Tệp",
     12: "Bậc Thầy Đa Nhiệm",
     13: "Phù Thủy Phím Tắt",
     15: "Kiến Trúc Sư Thư Mục",

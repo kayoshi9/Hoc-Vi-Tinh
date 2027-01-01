@@ -1,8 +1,36 @@
-.opencode/*
-docs/current.md
-docs/memory.md
+# ===== Tool / agent / editor chỉ dùng ở máy local — không đưa lên GitHub =====
+.opencode/
+.freebuff/
+.freepi/
+.vscode/
 
 # Xưởng ảnh (image-studio) là tool soạn ảnh chạy ở local, không đưa lên repo
 image-studio.html
 image-studio.css
 image-studio.js
+
+# ===== Tài liệu nội bộ / ghi chú thiết kế — web không tải các file này =====
+docs/
+giao trinh.md
+
+# ===== Bản tham khảo / prototype gốc (đã chuyển thể vào app chính) =====
+ref/
+
+# ===== Game đang dev dở, chưa hoàn thiện — xong sẽ gỡ dòng này để đưa lên =====
+games_port/
+
+# ===== Công cụ dev nội bộ (script xử lý/dóng gói ảnh...) =====
+tools/
+
+# ===== File tạm / scratch (quy ước: đặt tên bắt đầu bằng dấu _) =====
+_*.html
+_*.png
+
+# ===== Test — không cần khi chạy web online =====
+tests/
+
+# ===== Rác hệ điều hành / cache =====
+Thumbs.db
+desktop.ini
+.DS_Store
+__pycache__/

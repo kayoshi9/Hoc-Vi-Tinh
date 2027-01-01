@@ -8,7 +8,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script>/* Tắt preflight để Tailwind không reset CSS cũ của màn hình bài học */ tailwind.config = { corePlugins: { preflight: false } };</script>
     <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="lab.css?v=1">
+    <link rel="stylesheet" href="lab.css?v=6">
     <style>
         /* Bảng màu đồng bộ với Phòng Lab (CyberLab). Đổi màu ở đây là đổi toàn app. */
         :root {
@@ -138,6 +138,18 @@
             background: #2a2205; border-left: 4px solid var(--accent); padding: 12px 16px; margin: 12px 0;
             border-radius: 0 6px 6px 0; font-size: 0.9rem; line-height: 1.5;
         }
+
+        .code-box {
+            background: #0b1226; border: 1px solid #2b3a6b; border-radius: 8px;
+            padding: 12px 14px; margin: 12px 0; overflow-x: auto;
+        }
+        .code-box pre {
+            margin: 0; font-family: Consolas, "Courier New", monospace;
+            font-size: 0.84rem; line-height: 1.55; color: #c8d6f5; white-space: pre;
+        }
+        .code-box .tag { color: #7dd3fc; }
+        .code-box .attr { color: #fbbf24; }
+        .code-box .str { color: #86efac; }
 
         .lesson-image {
             display: block;
@@ -352,150 +364,117 @@
             </div>
         </header>
 
-        <!-- ĐÈN TRẦN NEON & CHI TIẾT TƯỜNG PHÒNG LAB -->
-        <div class="pointer-events-none absolute top-14 left-0 w-full flex justify-center gap-16 z-0 opacity-85">
-            <div class="w-40 md:w-64 h-3 bg-cyan-400 rounded-b-full border-2 border-[#14192d] shadow-[0_6px_20px_rgba(0,240,255,0.6)]"></div>
-            <div class="hidden sm:block w-40 md:w-64 h-3 bg-purple-400 rounded-b-full border-2 border-[#14192d] shadow-[0_6px_20px_rgba(157,78,221,0.6)]"></div>
-        </div>
-        <div class="wall-corner-left hidden md:block"></div>
-        <div class="wall-corner-right hidden md:block"></div>
 
-        <!-- KHÔNG GIAN TƯƠNG TÁC CHÍNH TRONG PHÒNG LAB -->
-        <main class="relative z-10 flex-1 grid grid-cols-12 items-center px-2 sm:px-6 md:px-10 pb-6 pt-2 gap-2">
+        <!-- KHÔNG GIAN TƯƠNG TÁC CHÍNH TRONG PHÒNG LAB — stage 1280×768 khớp ảnh nền home-bg.png -->
+        <main id="labStageWrap" class="relative z-10 flex-1 min-h-0 overflow-hidden">
+            <div id="labStage">
 
-            <!-- KHU VỰC BÊN TRÁI (4 CỘT): PHÒNG HỌC & CỔNG GAME -->
-            <section class="col-span-4 md:col-span-3 flex flex-col items-center justify-center gap-4 md:gap-6 h-full">
-                
-                <!-- 1. PHÒNG HỌC (TRUY CẬP 63 BÀI HỌC) -->
-                <div onclick="openModal('classroomModal')" class="lab-hotspot w-full max-w-[210px] flex flex-col items-center group">
-                    <div class="bg-cyan-400 text-[#14192d] font-cyber font-black text-[11px] md:text-xs px-3 py-1 rounded-full cel-box-sm mb-1.5 tracking-wide group-hover:bg-amber-300">
+                <!-- Quầng sáng neon cyberpunk phía sau Chip-Bot -->
+                <div class="robot-glow" aria-hidden="true"></div>
+
+                <!-- Bong bóng thoại tương tác của Robot -->
+                <div id="robotSpeechBubble" class="speech-bubble stage-bubble p-3 md:p-4 z-20 cursor-pointer" onclick="robotSpeakRandomKnowledge()">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-cyan-300 text-[#14192d] border-2 border-[#14192d]">
+                            🤖 CHIP-BOT • TRỢ LÝ AI
+                        </span>
+                        <span class="text-[11px] font-extrabold text-indigo-600">👆 Chạm!</span>
+                    </div>
+                    <p id="robotDialogue" class="text-[14px] font-bold leading-snug text-[#14192d]">
+                        Chào mừng nhà sáng tạo nhí đến với CyberLab! Hãy chạm vào mình bất cứ lúc nào để ôn lại kiến thức từ các bài đã học nhé!
+                    </p>
+                </div>
+
+                <!-- 1. PHÒNG HỌC — đặt trên bàn 2 màn hình bên trái -->
+                <div onclick="openModal('classroomModal')" class="lab-hotspot stage-hotspot" style="left:74px; top:213px;">
+                    <div class="bg-cyan-400 text-[#14192d] font-cyber font-black text-[11px] px-3 py-1 rounded-full cel-box-sm mb-1.5 tracking-wide group-hover:bg-amber-300">
                         📘 PHÒNG HỌC (63 BÀI)
                     </div>
-                    <!-- Cửa/Trạm Hologram Phòng Học SVG Cel-Shading -->
-                    <svg viewBox="0 0 200 185" class="w-32 h-32 sm:w-40 sm:h-40 md:w-44 md:h-44">
-                        <!-- Khung cửa 3D nghiêng nhẹ -->
+                    <svg viewBox="0 0 200 185">
                         <polygon points="20,15 175,5 175,175 20,165" fill="#253263" stroke="#14192d" stroke-width="6" stroke-linejoin="round"/>
                         <polygon points="32,25 163,17 163,163 32,155" fill="#0f172a" stroke="#14192d" stroke-width="4"/>
-                        <!-- Màn hình hologram lớp học bên trong -->
                         <polygon points="42,35 153,29 153,115 42,115" fill="#00f0ff" fill-opacity="0.22" stroke="#00f0ff" stroke-width="3"/>
-                        <!-- Biểu tượng sách & màn hình code -->
                         <rect x="58" y="48" width="78" height="50" rx="6" fill="#38bdf8" stroke="#14192d" stroke-width="4"/>
                         <line x1="68" y1="62" x2="122" y2="60" stroke="#14192d" stroke-width="4" stroke-linecap="round"/>
                         <line x1="68" y1="74" x2="110" y2="73" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
                         <line x1="68" y1="86" x2="125" y2="85" stroke="#ffd60a" stroke-width="4" stroke-linecap="round"/>
-                        <!-- Bục bước vào -->
                         <polygon points="12,165 182,175 192,182 5,174" fill="#64748b" stroke="#14192d" stroke-width="4"/>
-                        <!-- Đèn báo trạng thái -->
                         <circle cx="98" cy="14" r="5" fill="#06d6a0" stroke="#14192d" stroke-width="2.5"/>
                     </svg>
                 </div>
 
-                <!-- 2. CÁNH CỔNG GAME (ĐANG XÂY DỰNG) -->
-                <div onclick="openModal('gamePortalModal')" class="lab-hotspot w-full max-w-[200px] flex flex-col items-center group">
-                    <div class="bg-orange-500 text-[#14192d] font-cyber font-black text-[10px] md:text-xs px-2.5 py-1 rounded-full cel-box-sm mb-1 flex items-center gap-1">
+                <!-- 2. CỔNG GAME — đặt trên bàn 3 màn hình bên phải -->
+                <div onclick="openModal('gamePortalModal')" class="lab-hotspot stage-hotspot" style="left:76px; top:362px;">
+                    <div class="bg-orange-500 text-[#14192d] font-cyber font-black text-[10px] px-2.5 py-1 rounded-full cel-box-sm mb-1 flex items-center gap-1">
                         <span>🚧 CỔNG GAME</span>
                     </div>
-                    <!-- Cánh cổng dịch chuyển giả 3D SVG -->
-                    <svg viewBox="0 0 200 165" class="w-28 h-24 sm:w-36 sm:h-32 md:w-40 md:h-36">
-                        <!-- Chân đế cổng -->
+                    <svg viewBox="0 0 200 165">
                         <polygon points="30,145 170,145 185,160 15,160" fill="#475569" stroke="#14192d" stroke-width="5" stroke-linejoin="round"/>
-                        <!-- Vòm cổng công nghệ -->
                         <path d="M 45 145 L 45 75 A 55 55 0 0 1 155 75 L 155 145" fill="none" stroke="#14192d" stroke-width="18" stroke-linecap="round"/>
                         <path d="M 45 145 L 45 75 A 55 55 0 0 1 155 75 L 155 145" fill="none" stroke="#ff6d00" stroke-width="10" stroke-linecap="round"/>
-                        <!-- Vòng xoáy năng lượng bên trong -->
                         <circle cx="100" cy="85" r="38" fill="#3b0764" stroke="#14192d" stroke-width="4"/>
                         <g class="portal-vortex">
                             <circle cx="100" cy="85" r="26" fill="none" stroke="#c084fc" stroke-width="4" stroke-dasharray="14 8"/>
                             <circle cx="100" cy="85" r="14" fill="none" stroke="#00f0ff" stroke-width="3" stroke-dasharray="8 6"/>
                         </g>
-                        <!-- Rào chắn đang thi công -->
                         <rect x="35" y="108" width="130" height="18" rx="4" fill="#ffd60a" stroke="#14192d" stroke-width="4" transform="rotate(-5 100 117)"/>
                         <text x="100" y="121" text-anchor="middle" fill="#14192d" font-size="10" font-weight="900" transform="rotate(-5 100 117)">ĐANG XÂY DỰNG</text>
                     </svg>
                 </div>
 
-            </section>
-
-            <!-- KHU VỰC GIỮA (4 CỘT / 6 CỘT TRÊN DESKTOP): TRỢ LÝ ROBOT CHIP-BOT -->
-            <section class="col-span-4 md:col-span-6 flex flex-col items-center justify-center h-full relative">
-                
-                <!-- Bong bóng thoại tương tác của Robot -->
-                <div id="robotSpeechBubble" class="speech-bubble w-full max-w-[340px] md:max-w-[430px] p-3 md:p-4 mb-3 md:mb-4 z-20 cursor-pointer" onclick="robotSpeakRandomKnowledge()">
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-cyan-300 text-[#14192d] border-2 border-[#14192d]">
-                            🤖 CHIP-BOT • TRỢ LÝ AI
-                        </span>
-                        <span class="text-[11px] font-extrabold text-indigo-600">👆 Chạm để nghe ôn bài!</span>
+                <!-- 3. XƯỞNG NÂNG CẤP — đặt cạnh kệ rack server ngoài cùng bên trái -->
+                <div onclick="openModal('shopModal')" class="lab-hotspot stage-hotspot" style="left: 1024px;top:352px;">
+                    <div class="bg-amber-400 text-[#14192d] font-cyber font-black text-[11px] px-3 py-1 rounded-full cel-box-sm mb-1.5 tracking-wide group-hover:bg-cyan-300">
+                        🛒 XƯỞNG NÂNG CẤP
                     </div>
-                    <p id="robotDialogue" class="text-xs sm:text-sm md:text-[15px] font-bold leading-snug text-[#14192d]">
-                        Chào mừng nhà sáng tạo nhí đến với CyberLab! Hãy chạm vào mình bất cứ lúc nào để ôn lại kiến thức từ các bài đã học nhé!
-                    </p>
+                    <svg viewBox="0 0 200 175">
+                        <polygon points="25,20 175,10 175,160 25,165" fill="#0284c7" stroke="#14192d" stroke-width="6" stroke-linejoin="round"/>
+                        <polygon points="38,32 162,25 162,115 38,118" fill="#0f172a" stroke="#14192d" stroke-width="4"/>
+                        <polygon points="65,55 85,45 95,65 75,75" fill="#ffd60a" stroke="#14192d" stroke-width="3"/>
+                        <circle cx="130" cy="68" r="16" fill="#f43f5e" stroke="#14192d" stroke-width="3"/>
+                        <rect x="62" y="88" width="76" height="16" rx="6" fill="#00f0ff" stroke="#14192d" stroke-width="3"/>
+                        <rect x="48" y="130" width="104" height="20" rx="5" fill="#1e293b" stroke="#14192d" stroke-width="4"/>
+                        <circle cx="138" cy="140" r="5" fill="#ffd60a"/>
+                    </svg>
                 </div>
 
-                <!-- Nhân vật Robot Giả 3D Cel-Shading (Có các lớp vật phẩm nâng cấp động) -->
-                <div onclick="robotSpeakRandomKnowledge()" title="Chạm vào Chip-Bot để ôn kiến thức!" class="lab-hotspot relative flex flex-col items-center justify-center z-20">
-                    <svg id="robotSvg" viewBox="0 0 260 270" class="w-48 h-48 sm:w-60 sm:h-60 md:w-72 md:h-72 robot-float overflow-visible">
-                        
+                <!-- 4. BẢNG THÀNH TÍCH — treo trên mảng tường trống phía trên bên phải -->
+                <div onclick="openModal('achievementsModal')" class="lab-hotspot stage-hotspot" style="left: 1026px;top: 209px;">
+                    <div class="bg-purple-600 text-white font-cyber font-black text-[11px] px-3 py-1 rounded-full cel-box-sm mb-1.5 tracking-wide group-hover:bg-amber-400 group-hover:text-[#14192d]">
+                        🏆 BẢNG THÀNH TÍCH
+                    </div>
+                    <svg viewBox="0 0 200 175">
+                        <polygon points="20,8 180,22 180,158 20,168" fill="#3b0764" stroke="#14192d" stroke-width="6" stroke-linejoin="round"/>
+                        <polygon points="32,20 168,31 168,147 32,155" fill="#1e1b4b" stroke="#14192d" stroke-width="4"/>
+                        <path d="M 76 52 L 124 54 L 118 88 C 115 100 85 100 82 88 Z" fill="#ffd60a" stroke="#14192d" stroke-width="4"/>
+                        <path d="M 76 60 C 62 60 62 80 79 80" fill="none" stroke="#ffd60a" stroke-width="4"/>
+                        <path d="M 124 62 C 138 62 138 82 121 82" fill="none" stroke="#ffd60a" stroke-width="4"/>
+                        <rect x="92" y="96" width="16" height="16" fill="#f59e0b" stroke="#14192d" stroke-width="3"/>
+                        <rect x="78" y="112" width="44" height="12" rx="3" fill="#00f0ff" stroke="#14192d" stroke-width="3"/>
+                        <circle cx="54" cy="134" r="9" fill="#06d6a0" stroke="#14192d" stroke-width="3"/>
+                        <circle cx="84" cy="134" r="9" fill="#ffd60a" stroke="#14192d" stroke-width="3"/>
+                        <circle cx="114" cy="134" r="9" fill="#f43f5e" stroke="#14192d" stroke-width="3"/>
+                        <circle cx="144" cy="134" r="9" fill="#38bdf8" stroke="#14192d" stroke-width="3"/>
+                    </svg>
+                </div>
+
+                <!-- CHIP-BOT đứng trên bệ tròn phát sáng giữa phòng -->
+                <div onclick="robotSpeakRandomKnowledge()" title="Chạm vào Chip-Bot để ôn kiến thức!" class="lab-hotspot stage-robot z-20">
+                    <svg id="robotSvg" viewBox="0 0 260 270" class="robot-float overflow-visible">
+
                         <!-- LỚP 1: VẬT PHẨM SAU LƯNG (CÁNH / BA LÔ PHẢN LỰC - SLOT: back) -->
                         <g id="gear-layer-back"></g>
 
-                        <!-- TAY TRÁI ROBOT -->
-                        <g id="robot-left-arm">
-                            <rect x="44" y="138" width="24" height="52" rx="12" fill="#94a3b8" stroke="#14192d" stroke-width="5"/>
-                            <circle cx="56" cy="194" r="13" fill="#00f0ff" stroke="#14192d" stroke-width="5"/>
-                        </g>
-
-                        <!-- TAY PHẢI ROBOT -->
-                        <g id="robot-right-arm">
-                            <rect x="192" y="138" width="24" height="52" rx="12" fill="#94a3b8" stroke="#14192d" stroke-width="5"/>
-                            <circle cx="204" cy="194" r="13" fill="#00f0ff" stroke="#14192d" stroke-width="5"/>
-                        </g>
-
-                        <!-- THÂN ROBOT (GIẢ 3D CEL-SHADING) -->
-                        <g id="robot-body">
-                            <!-- Đế phản lực dưới thân -->
-                            <path d="M 95 215 L 165 215 L 152 236 L 108 236 Z" fill="#475569" stroke="#14192d" stroke-width="5" stroke-linejoin="round"/>
-                            <ellipse cx="130" cy="240" rx="22" ry="6" fill="#00f0ff" opacity="0.85"/>
-                            
-                            <!-- Khối thân chính -->
-                            <rect x="74" y="128" width="112" height="90" rx="26" fill="#e2e8f0" stroke="#14192d" stroke-width="6"/>
-                            <!-- Mảng đổ bóng cứng Cel-shading bên phải thân -->
-                            <path d="M 155 130 C 175 132 184 144 184 162 L 184 190 C 184 206 172 216 155 216 L 145 216 C 160 216 166 204 166 188 L 166 154 C 166 140 160 132 145 130 Z" fill="#94a3b8"/>
-                            
-                            <!-- Màn hình ngực mặc định -->
-                            <rect x="94" y="148" width="72" height="46" rx="12" fill="#1e293b" stroke="#14192d" stroke-width="4"/>
-                            <circle cx="130" cy="171" r="12" fill="#00f0ff" stroke="#14192d" stroke-width="3"/>
+                        <!-- CHIP-BOT: sprite động 4 khung (assets/Chip-bot-home-sheet.png, mỗi khung 332×614) -->
+                        <clipPath id="robot-home-clip"><rect x="57" y="0" width="146" height="270"/></clipPath>
+                        <g clip-path="url(#robot-home-clip)">
+                            <image class="robot-home-sprite" href="assets/Chip-bot-home-sheet.png?v=1" preserveAspectRatio="none"
+                                data-frames="4" data-fps="5" data-x="57" data-w="146"
+                                x="57" y="0" width="584" height="270"/>
                         </g>
 
                         <!-- LỚP 2: VẬT PHẨM NGỰC / LÕI NĂNG LƯỢNG (SLOT: chest) -->
                         <g id="gear-layer-chest"></g>
-
-                        <!-- ĐẦU ROBOT -->
-                        <g id="robot-head">
-                            <!-- Cổ nối -->
-                            <rect x="112" y="114" width="36" height="18" rx="6" fill="#64748b" stroke="#14192d" stroke-width="5"/>
-                            <!-- Tai nghe / Ốp tai mặc định -->
-                            <rect x="52" y="58" width="16" height="36" rx="8" fill="#ff6d00" stroke="#14192d" stroke-width="5"/>
-                            <rect x="192" y="58" width="16" height="36" rx="8" fill="#ff6d00" stroke="#14192d" stroke-width="5"/>
-                            
-                            <!-- Khối đầu bo tròn -->
-                            <rect x="64" y="28" width="132" height="92" rx="34" fill="#f8fafc" stroke="#14192d" stroke-width="6"/>
-                            <!-- Đổ bóng cứng Cel-shading trên đầu -->
-                            <path d="M 162 30 C 182 32 194 45 194 65 L 194 85 C 194 104 182 118 162 118 L 152 118 C 170 118 178 104 178 85 L 178 63 C 178 45 170 32 152 30 Z" fill="#cbd5e1"/>
-
-                            <!-- Mặt kính đen hiển thị biểu cảm -->
-                            <rect x="78" y="44" width="104" height="60" rx="22" fill="#0f172a" stroke="#14192d" stroke-width="4"/>
-
-                            <!-- Đôi mắt LED phát sáng -->
-                            <g class="robot-eye">
-                                <ellipse cx="106" cy="72" rx="11" ry="14" fill="#00f0ff"/>
-                                <circle cx="102" cy="67" r="4" fill="#ffffff"/>
-                                <ellipse cx="154" cy="72" rx="11" ry="14" fill="#00f0ff"/>
-                                <circle cx="150" cy="67" r="4" fill="#ffffff"/>
-                            </g>
-                            <!-- Miệng cười điện tử -->
-                            <path d="M 120 88 Q 130 96 140 88" fill="none" stroke="#00f0ff" stroke-width="4" stroke-linecap="round"/>
-                        </g>
 
                         <!-- LỚP 3: VẬT PHẨM MẮT / KÍNH HIỂN THỊ (SLOT: eyes) -->
                         <g id="gear-layer-eyes"></g>
@@ -508,67 +487,16 @@
                     </svg>
 
                     <!-- Bóng đổ dưới sàn phòng lab -->
-                    <div class="w-32 md:w-44 h-5 bg-[#090d1c] rounded-full robot-shadow -mt-2"></div>
+                    <div class="robot-shadow"></div>
 
                     <!-- Thanh hiển thị số slot trang bị đang gắn -->
-                    <button onclick="event.stopPropagation(); openModal('shopModal')" class="mt-2 cel-btn bg-slate-800 hover:bg-slate-700 px-3 py-1 rounded-full text-[11px] md:text-xs font-extrabold text-cyan-300 flex items-center gap-1.5">
+                    <button onclick="event.stopPropagation(); openModal('shopModal')" class="equip-badge cel-btn bg-slate-800 hover:bg-slate-700 px-3 py-1 rounded-full text-[11px] font-extrabold text-cyan-300 flex items-center gap-1.5">
                         <span>⚙️ Trang bị Robot:</span>
                         <span id="robotEquipBadge" class="text-amber-300 font-black">0/5 món</span>
                     </button>
                 </div>
 
-            </section>
-
-            <!-- KHU VỰC BÊN PHẢI (4 CỘT / 3 CỘT TRÊN DESKTOP): BẢNG THÀNH TÍCH & CỬA HÀNG NÂNG CẤP -->
-            <section class="col-span-4 md:col-span-3 flex flex-col items-center justify-center gap-4 md:gap-6 h-full">
-                
-                <!-- 1. BẢNG THÀNH TÍCH (HUY HIỆU) -->
-                <div onclick="openModal('achievementsModal')" class="lab-hotspot w-full max-w-[210px] flex flex-col items-center group">
-                    <div class="bg-purple-600 text-white font-cyber font-black text-[11px] md:text-xs px-3 py-1 rounded-full cel-box-sm mb-1.5 tracking-wide group-hover:bg-amber-400 group-hover:text-[#14192d]">
-                        🏆 BẢNG THÀNH TÍCH
-                    </div>
-                    <!-- Bảng treo tường giả 3D SVG -->
-                    <svg viewBox="0 0 200 175" class="w-32 h-32 sm:w-40 sm:h-40 md:w-44 md:h-44">
-                        <!-- Khung bảng nghiêng phối cảnh tường phải -->
-                        <polygon points="20,8 180,22 180,158 20,168" fill="#3b0764" stroke="#14192d" stroke-width="6" stroke-linejoin="round"/>
-                        <polygon points="32,20 168,31 168,147 32,155" fill="#1e1b4b" stroke="#14192d" stroke-width="4"/>
-                        <!-- Cúp vàng trung tâm -->
-                        <path d="M 76 52 L 124 54 L 118 88 C 115 100 85 100 82 88 Z" fill="#ffd60a" stroke="#14192d" stroke-width="4"/>
-                        <path d="M 76 60 C 62 60 62 80 79 80" fill="none" stroke="#ffd60a" stroke-width="4"/>
-                        <path d="M 124 62 C 138 62 138 82 121 82" fill="none" stroke="#ffd60a" stroke-width="4"/>
-                        <rect x="92" y="96" width="16" height="16" fill="#f59e0b" stroke="#14192d" stroke-width="3"/>
-                        <rect x="78" y="112" width="44" height="12" rx="3" fill="#00f0ff" stroke="#14192d" stroke-width="3"/>
-                        <!-- Các ô huy hiệu nhỏ -->
-                        <circle cx="54" cy="134" r="9" fill="#06d6a0" stroke="#14192d" stroke-width="3"/>
-                        <circle cx="84" cy="134" r="9" fill="#ffd60a" stroke="#14192d" stroke-width="3"/>
-                        <circle cx="114" cy="134" r="9" fill="#f43f5e" stroke="#14192d" stroke-width="3"/>
-                        <circle cx="144" cy="134" r="9" fill="#38bdf8" stroke="#14192d" stroke-width="3"/>
-                    </svg>
-                </div>
-
-                <!-- 2. CỬA HÀNG NÂNG CẤP ROBOT (DÙNG XU VÀNG MUA VẬT PHẨM) -->
-                <div onclick="openModal('shopModal')" class="lab-hotspot w-full max-w-[210px] flex flex-col items-center group">
-                    <div class="bg-amber-400 text-[#14192d] font-cyber font-black text-[11px] md:text-xs px-3 py-1 rounded-full cel-box-sm mb-1.5 tracking-wide group-hover:bg-cyan-300">
-                        🛒 XƯỞNG NÂNG CẤP
-                    </div>
-                    <!-- Tủ kính trưng bày vật phẩm Cyber Gear SVG -->
-                    <svg viewBox="0 0 200 175" class="w-32 h-28 sm:w-36 sm:h-36 md:w-44 md:h-40">
-                        <!-- Thân máy bán hàng/tủ nâng cấp -->
-                        <polygon points="25,20 175,10 175,160 25,165" fill="#0284c7" stroke="#14192d" stroke-width="6" stroke-linejoin="round"/>
-                        <!-- Tủ kính trưng bày -->
-                        <polygon points="38,32 162,25 162,115 38,118" fill="#0f172a" stroke="#14192d" stroke-width="4"/>
-                        <!-- Vật phẩm trưng bày bên trong -->
-                        <polygon points="65,55 85,45 95,65 75,75" fill="#ffd60a" stroke="#14192d" stroke-width="3"/>
-                        <circle cx="130" cy="68" r="16" fill="#f43f5e" stroke="#14192d" stroke-width="3"/>
-                        <rect x="62" y="88" width="76" height="16" rx="6" fill="#00f0ff" stroke="#14192d" stroke-width="3"/>
-                        <!-- Khe nhận đồ & bảng điều khiển -->
-                        <rect x="48" y="130" width="104" height="20" rx="5" fill="#1e293b" stroke="#14192d" stroke-width="4"/>
-                        <circle cx="138" cy="140" r="5" fill="#ffd60a"/>
-                    </svg>
-                </div>
-
-            </section>
-
+            </div>
         </main>
 
         <!-- THANH GỢI Ý NHANH DƯỚI ĐÁY MÀN HÌNH -->
@@ -671,14 +599,14 @@
     <!-- MODAL 3: XƯỞNG NÂNG CẤP ROBOT (CỬA HÀNG VẬT PHẨM) -->
     <!-- ===================================================================== -->
     <div id="shopModal" class="lab-modal fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
-        <div class="bg-[#1b2242] w-full max-w-4xl h-[90vh] rounded-3xl cel-box flex flex-col overflow-hidden">
+        <div class="bg-[#1b2242] w-full max-w-4xl h-[90vh] rounded-3xl cel-box flex flex-col overflow-hidden relative">
             <!-- Header Modal -->
             <div class="bg-amber-400 text-[#14192d] px-4 py-3 md:px-6 md:py-4 border-b-4 border-[#14192d] flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
                     <span class="text-2xl">🛒</span>
                     <div>
                         <h2 class="font-cyber text-lg md:text-2xl font-black">XƯỞNG NÂNG CẤP DIỆN MẠO CHIP-BOT</h2>
-                        <p class="text-xs font-extrabold">Dùng Xu Vàng mua phụ kiện. Robot gắn được tối đa 5 vật phẩm cùng lúc!</p>
+                        <p class="text-xs font-extrabold">Dùng Xu Vàng mua phụ kiện, nâng cấp tối đa 10 cấp. Robot gắn được tối đa 5 vật phẩm cùng lúc!</p>
                     </div>
                 </div>
                 <button onclick="closeModal('shopModal')" class="cel-btn bg-rose-600 hover:bg-rose-500 text-white w-10 h-10 rounded-xl font-black text-lg flex items-center justify-center">
@@ -686,7 +614,7 @@
                 </button>
             </div>
 
-            <!-- Thanh trạng thái Xu & 5 Slot trang bị -->
+            <!-- Thanh trạng thái Xu & số vật phẩm đang gắn -->
             <div class="p-3.5 md:p-4 bg-[#14192d] border-b-4 border-[#0b0e1a] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <div class="bg-amber-400 text-[#14192d] px-4 py-1.5 rounded-xl cel-box-sm font-black text-sm md:text-base flex items-center gap-1.5">
@@ -697,16 +625,26 @@
                         ⚡ Đang gắn: <span id="shopEquippedCount" class="text-amber-300 font-black">0 / 5</span> vật phẩm
                     </div>
                 </div>
-
-                <!-- Hiển thị trực quan 5 ô slot đang gắn -->
-                <div id="equippedSlotsPreview" class="flex items-center gap-1.5">
-                    <!-- Render 5 ô slot bằng JS -->
-                </div>
             </div>
 
             <!-- Danh sách vật phẩm trong cửa hàng -->
             <div id="shopItemsGrid" class="flex-1 overflow-y-auto p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <!-- Render bằng JS -->
+            </div>
+
+            <!-- LỚP PHÓNG TO VẬT PHẨM (bấm vào ô xem trước để mở) -->
+            <div id="itemPreviewOverlay" class="hidden absolute inset-0 z-30 bg-[#0b0e1a]/90 backdrop-blur-xs flex items-center justify-center p-4" onclick="LabUI.closeItemPreview()">
+                <div class="bg-[#1b2242] w-full max-w-md rounded-3xl cel-box p-5 text-center relative" onclick="event.stopPropagation()">
+                    <button onclick="LabUI.closeItemPreview()" class="cel-btn absolute -top-3 -right-3 bg-rose-600 hover:bg-rose-500 text-white w-9 h-9 rounded-xl font-black text-base flex items-center justify-center">✕</button>
+                    <div class="w-56 h-56 sm:w-64 sm:h-64 mx-auto rounded-3xl bg-[#0f172a] border-4 border-[#14192d] flex items-center justify-center overflow-hidden relative">
+                        <span id="itemPreviewEmoji" class="text-7xl"></span>
+                        <div id="itemPreviewSprite" class="hidden absolute inset-0" style="background-repeat:no-repeat;background-position:0% 0%;"></div>
+                    </div>
+                    <h3 id="itemPreviewName" class="font-cyber text-lg font-black text-amber-300 mt-4"></h3>
+                    <div id="itemPreviewMeta" class="text-xs font-extrabold text-cyan-300 mt-1"></div>
+                    <p id="itemPreviewDesc" class="text-xs sm:text-sm text-slate-200 font-semibold mt-2 leading-relaxed"></p>
+                    <div class="text-[11px] font-bold text-slate-400 mt-3">Bấm ra ngoài hoặc nút ✕ để đóng</div>
+                </div>
             </div>
         </div>
     </div>
@@ -816,6 +754,7 @@
                 <span class="badge-pill clickable" id="badges-pill-btn" onclick="openBadgesModal()" title="Bấm để xem bộ sưu tập huy hiệu">🏅 Huy hiệu: <strong id="badges-count">0</strong>/63</span>
                 <span class="badge-pill">✅ Đã xong: <strong id="done-count">0</strong> bài</span>
                 <a class="btn" id="image-studio-link" href="image-studio.html" target="_blank" style="display:none;padding:6px 14px;font-size:0.8rem;background:#0f766e;color:#fff;text-decoration:none;">🖼️ Ảnh</a>
+                <button class="btn" id="google-login-btn" style="padding:6px 14px;font-size:0.8rem;background:#fff;color:#1f2937;" title="Đăng nhập Google để đồng bộ tiến độ học">🔵 Đăng nhập Google</button>
                 <button class="btn" id="admin-btn" style="padding:6px 14px; font-size:0.8rem; background:#9fb0d8;" onclick="toggleAdminMode()">🔐 Admin</button>
             </div>
         </header>
@@ -970,7 +909,8 @@
     <script src="lessons_data.js"></script>
     <script src="lessons_extra.js"></script>
     <script src="lesson_images.js"></script>
-    <script src="lab-ui.js?v=1"></script>
+    <script src="assets/items/items-manifest.js"></script>
+    <script src="lab-ui.js?v=6"></script>
 
     <script>
         let ALL_LESSONS = [];
@@ -982,34 +922,257 @@
 
         /* ===== SIM REGISTRY: mỗi bài có 1 hoặc nhiều kịch bản tương tác riêng ===== */
         const SIM_REGISTRY = {
-            3: { src: "sim-taskmanager.html", caption: "Kịch bản Bài 03: Quan sát nhịp tim CPU & RAM qua Task Manager (Ctrl + Shift + Esc → Performance)." },
+            1: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=1", caption: "Bài 01: Mở Calculator tính 7 + 5 (Xử lý) rồi ghi kết quả vào Notepad (Output)." },
+                { label: "🎮 Mini Game: Chuột & Bàn Phím", src: "minigame.html?game=mouse&v=6", caption: "Ôn lại kỹ năng dùng chuột và bàn phím." }
+            ],
+            2: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=2", caption: "Bài 02: Xem cấu hình trong Settings → About, mở File Explorer và Microsoft Store." },
+                { label: "🎮 Mini Game: Phân Loại", src: "minigame.html?game=classify&v=6", caption: "Phân biệt phần cứng và phần mềm." }
+            ],
+            3: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-taskmanager.html", caption: "Bài 03: Quan sát nhịp tim CPU & RAM qua Task Manager (Ctrl + Shift + Esc → Performance)." },
+                { label: "🎮 Mini Game: Chuột & Bàn Phím", src: "minigame.html?game=mouse&v=6", caption: "Ôn luyện thao tác chuột và bàn phím." }
+            ],
             4: [
                 { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=4", caption: "Bài 04: Luyện 5 thao tác chuột, mở Notepad bằng Start Menu và thao tác trên Desktop." },
-                { label: "🎮 Mini Game: Chuột & Phím", src: "minigame.html?game=mouse", caption: "Thử thách 6 vòng: nháy, nháy đúp, nháy phải, kéo thả, cuộn và gõ phím." }
+                { label: "🎮 Mini Game: Chuột & Phím", src: "minigame.html?game=mouse&v=6", caption: "Thử thách 6 vòng: nháy, nháy đúp, nháy phải, kéo thả, cuộn và gõ phím." }
             ],
             5: [
                 { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=5", caption: "Bài 05: Tìm Windows edition trong Settings > System > About, phân biệt HĐH – ứng dụng – website." },
-                { label: "🎮 Mini Game: Phân Loại", src: "minigame.html?game=classify", caption: "Phân loại 15 thứ vào 3 nhóm: Hệ điều hành, Ứng dụng, Website." }
+                { label: "🎮 Mini Game: Phân Loại", src: "minigame.html?game=classify&v=6", caption: "Phân loại 15 thứ vào 3 nhóm: Hệ điều hành, Ứng dụng, Website." }
             ],
             6: [
                 { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=6", caption: "Bài 06: Luyện Lock, đăng nhập, Sleep, Restart và Shut down đúng chuẩn Windows 10." },
-                { label: "🎮 Mini Game: Chế Độ Nguồn", src: "minigame.html?game=power", caption: "Chọn Sleep / Restart / Shut down / Lock cho 8 tình huống thực tế." }
+                { label: "🎮 Mini Game: Phòng Khởi Động", src: "minigame.html?game=bootlab6&v=6", caption: "Ca trực sự cố: mỗi máy nhận về đã dính sẵn nhiều lỗi (tắt nguồn, khoá, ngủ, treo, Notepad chưa lưu, menu bỏ ngỏ) — em soi bảng lỗi rồi xử lý cho tới khi máy sạch. Bàn điều khiển luôn có đủ 4–8 nút: bấm sai mất 2 giây, bấm nút nguồn khi máy đang chạy hoặc tắt/khởi động lại khi chưa lưu là mất 1 tim. Đồng hồ 1:55, 3 tim, 4 phiếu mỗi ca." }
             ],
             7: [
                 { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=7", caption: "Bài 07: Mở nhiều cửa sổ, thu nhỏ – phóng to – snap trái/phải – chuyển đổi – đóng." },
-                { label: "🎮 Mini Game: Điều Khiển Cửa Sổ", src: "minigame.html?game=window", caption: "Bấm đúng nút điều khiển cửa sổ và kéo cửa sổ vào nửa màn hình để snap." }
+                { label: "🎮 Mini Game: Xưởng Cửa Sổ", src: "minigame.html?game=windowlab7&v=6", caption: "8 nhiệm vụ NGẪU NHIÊN mỗi ván (việc × cửa sổ): phóng to, khôi phục, thu nhỏ, mở lại từ Taskbar, snap trái/phải, bỏ snap, chuyển cửa sổ, đóng — đồng hồ ngắn dần 20s → 13s, 3 tim, đóng nhầm cửa sổ đang cần là mất tim." }
             ],
             8: [
                 { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=8", caption: "Bài 08: File Explorer — hiện đuôi tệp, tạo thư mục, đổi tên, xem Properties, xóa và khôi phục." },
-                { label: "🎮 Mini Game: Định Dạng Tệp", src: "minigame.html?game=files", caption: "Đưa 10 tệp vào đúng nhóm: Văn bản, Ảnh, Âm thanh/Video, Chương trình." }
+                { label: "🎮 Mini Game: Xếp Tệp Rơi", src: "minigame.html?game=fallfiles8&v=6", caption: "Arcade: tệp rơi xuống, xếp vào 4 thùng theo đuôi tệp — 3 tim, chuỗi điểm." }
             ],
             9: [
                 { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=9", caption: "Bài 09: Mở Edge, so sánh trang học tập an toàn với trang lừa đảo và ghi quy tắc an toàn." },
-                { label: "🎮 Mini Game: Tình Huống An Toàn", src: "minigame.html?game=safety", caption: "Xử lý 10 tình huống: Nên làm – Không nên – Hỏi người lớn." }
+                { label: "🎮 Mini Game: Phòng Thủ Hộp Thư", src: "minigame.html?game=inbox9&v=6", caption: "Thư đến liên tục, mỗi thư có đồng hồ riêng: Mở / Xoá / Hỏi bố mẹ / Báo cáo. Soi địa chỉ người gửi tốn 3 giây. 3 tim, chuỗi điểm." }
             ],
             10: [
                 { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=10", caption: "Bài 10: Đọc Device name, CPU, RAM trong About; xem Performance, Storage và ổ đĩa." },
-                { label: "🎮 Mini Game: Bản Đồ Máy Tính", src: "minigame.html?game=map", caption: "Xếp 12 thành phần vào 4 lớp: Phần cứng, Hệ điều hành, Ứng dụng, Dữ liệu." }
+                { label: "🎮 Mini Game: Dây Chuyền Dữ Liệu", src: "minigame.html?game=pipeline10&v=6", caption: "Xếp băng tải + khối tính toán cho gói tin 7 → 12, có mức tối ưu." }
+            ],
+            11: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=11", caption: "Bài 11: Nháy phải Desktop tạo thư mục, mở Start Menu, thu nhỏ/mở lại ứng dụng từ Taskbar và đổi hình nền." },
+                { label: "🎮 Mini Game: Chủ Nhân Desktop", src: "minigame.html?game=desktop11&v=6", caption: "Mô phỏng Windows 10 thật: 10 nhiệm vụ — nháy đúp mở This PC, nháy phải tạo thư mục, tìm bằng ô tìm kiếm Start Menu, thu nhỏ cửa sổ, ghim app, Show desktop." }
+            ],
+            12: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=12", caption: "Bài 12: Mở 3 cửa sổ cùng lúc, snap trái/phải, thu nhỏ, mở lại từ Taskbar và đóng sạch khi xong việc." },
+                { label: "🎮 Mini Game: Xếp Cửa Sổ Đa Nhiệm", src: "minigame.html?game=taskview12&v=6", caption: "8 nhiệm vụ: mở Task View chọn cửa sổ, kéo thả vào mép để snap hai cửa sổ cạnh nhau, tạo Desktop ảo, đóng cửa sổ." }
+            ],
+            13: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=13", caption: "Bài 13: Lưu bằng Ctrl + S, mở Task Manager bằng Ctrl + Shift + Esc và dùng phím tắt thay chuột." },
+                { label: "🎮 Mini Game: Phòng Tập Phím Tắt", src: "minigame.html?game=keydojo13&v=6", caption: "Bấm đúng tổ hợp phím thật (hoặc bàn phím trên màn hình) cho 12 thao tác — có đồng hồ, chuỗi đúng, 3 tim." }
+            ],
+            14: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=14", caption: "Bài 14: Bật hiển thị đuôi tệp, xem Properties, sắp xếp theo Type và mở tệp .txt bằng Notepad." },
+                { label: "🎮 Mini Game: Tệp Rơi: Thật Hay Giả Dạng?", src: "minigame.html?game=fallfiles14&v=6", caption: "Arcade: tệp rơi xuống, bấm 👁️ xem đuôi thật rồi chọn Thường hay Nguy hiểm." }
+            ],
+            15: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=15", caption: "Bài 15: Tạo cây thư mục Documents › HocTap › TinHoc/Toan rồi đổi tên thư mục." },
+                { label: "🎮 Mini Game: Thư Viện Người Dùng", src: "minigame.html?game=library15&v=6", caption: "Tự tạo thư mục, tự đặt tên, xếp 8 tệp rồi bị chấm điểm 4 tiêu chí." }
+            ],
+            16: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=16", caption: "Bài 16: Copy BaiHoc.txt, Cut GhiChu.txt, xóa vào Recycle Bin rồi Restore về chỗ cũ." },
+                { label: "🎮 Mini Game: Kho Tệp Hai Ngăn", src: "minigame.html?game=fileops16&v=6", caption: "5 nhiệm vụ trên tệp thật: Copy tạo bản thứ hai, Cut dời tệp, Delete vào Recycle Bin, Restore khôi phục, Shift+Delete xoá vĩnh viễn." }
+            ],
+            17: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=17", caption: "Bài 17: Tìm bằng từ khóa 'bai', tìm theo mẫu *.png, hủy tìm kiếm và mở kết quả." },
+                { label: "🎮 Mini Game: Phòng Tìm Kiếm", src: "minigame.html?game=searchlab17&v=6", caption: "8 nhiệm vụ: gõ từ khóa không cần dấu, lọc theo loại tệp (Ảnh / Tài liệu / Âm thanh / Video / Chương trình) rồi mở đúng tệp." }
+            ],
+            18: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=18", caption: "Bài 18: Đổi ứng dụng mặc định cho .txt, dùng Open with và Reset về mặc định Microsoft." },
+                { label: "🎮 Mini Game: Phòng Mở Tệp", src: "minigame.html?game=apppicker18&v=6", caption: "Mở tệp bằng hộp thoại “Open with…”, tích “Luôn dùng ứng dụng này” để đặt ứng dụng mặc định cho từng đuôi tệp." }
+            ],
+            19: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=19", caption: "Bài 19: Đi qua System, Devices, Personalization, About, Windows Update và mở Control Panel." },
+                { label: "🎮 Mini Game: Mê Cung Settings", src: "minigame.html?game=settingslab19&v=6", caption: "7 nhiệm vụ thật: bật Wi-Fi, kéo độ sáng, giảm âm lượng, đổi hình nền, xem dung lượng ổ C:, bật Night light, kiểm tra Windows Update." }
+            ],
+            20: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=20", caption: "Bài 20: Dự án 12 bước — tạo thư mục, bật Extensions, tìm, Copy/Paste, xóa, Restore, đổi hình nền." },
+                { label: "🎮 Mini Game: Desktop Ngăn Nắp", src: "minigame.html?game=tidy20&v=6", caption: "Dự án dọn Desktop: gom tệp vào HocTap / AnhGiaDinh / GiaiTri, bỏ rác vào Recycle Bin, rồi bị chấm điểm 4 tiêu chí trên thang 100." }
+            ],
+            21: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=21", caption: "Bài 21: Đổi hình nền, màu nhấn và bật Dark mode trong Personalization." },
+                { label: "🎮 Mini Game: Chọn Giao Diện", src: "minigame.html?game=theme&v=6", caption: "Chọn đúng thiết lập giao diện cho 10 tình huống." }
+            ],
+            22: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=22", caption: "Bài 22: Đổi độ phân giải, scale, bật Night light và xem tần số quét trong Advanced display." },
+                { label: "🎮 Mini Game: Màn Hình", src: "minigame.html?game=screen&v=6", caption: "Trả lời đúng 10 câu về pixel, độ phân giải, tỉ lệ và tần số quét." }
+            ],
+            23: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=23", caption: "Bài 23: Kéo âm lượng an toàn, chọn micro, Test micro và chỉnh Cursor speed." },
+                { label: "🎮 Mini Game: Âm Thanh & Chuột", src: "minigame.html?game=sound&v=6", caption: "Chọn đúng thiết lập âm thanh, micro và chuột cho 10 tình huống." }
+            ],
+            24: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=24", caption: "Bài 24: Cài 2 ứng dụng từ Microsoft Store rồi kiểm tra tải máy trong Task Manager." },
+                { label: "🎮 Mini Game: Cài An Toàn", src: "minigame.html?game=store&v=6", caption: "Nhận diện nguồn phần mềm an toàn và xử lý 10 tình huống cài đặt." }
+            ],
+            25: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=25", caption: "Bài 25: Tắt Spotify/Discord trong Task Manager → Start-up và OneDrive trong Settings → Apps → Start-up." },
+                { label: "🎮 Mini Game: Khởi Động Nhanh", src: "minigame.html?game=startup&v=6", caption: "Quyết định nên Giữ hay Tắt 10 ứng dụng khởi động." }
+            ],
+            26: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=26", caption: "Bài 26: Đo dung lượng, bật Storage Sense, bấm Clean now và dọn Recycle Bin." },
+                { label: "🎮 Mini Game: Cài Đặt Ở Đâu?", src: "minigame.html?game=settingsmap&v=6", caption: "Ôn lại vị trí các trang cài đặt trong Windows 10." }
+            ],
+            27: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=27", caption: "Bài 27: Check for updates, mở Windows Security và chạy quét virus." },
+                { label: "🎮 Mini Game: Bảo Mật Máy", src: "minigame.html?game=security&v=6", caption: "Trả lời 8 câu về cập nhật, virus và bảo vệ máy." }
+            ],
+            28: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=28", caption: "Bài 28: Đọc Performance, sắp xếp Processes và End task một ứng dụng." },
+                { label: "🎮 Mini Game: Khởi Động Nhanh", src: "minigame.html?game=startup&v=6", caption: "Ôn lại ứng dụng nào nên giữ khởi động cùng Windows." }
+            ],
+            29: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=29", caption: "Bài 29: Chẩn đoán theo thứ tự — đo tải, End task, kiểm tra cập nhật, quét virus." },
+                { label: "🎮 Mini Game: Xử Lý Sự Cố", src: "minigame.html?game=fixit&v=6", caption: "Chọn cách xử lý đúng cho 8 sự cố thường gặp." }
+            ],
+            30: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=30", caption: "Bài 30: Dự án chăm sóc máy 8 bước — dọn ổ, cập nhật, quét virus, tắt Startup, đo lại." },
+                { label: "🎮 Mini Game: Desktop & Taskbar", src: "minigame.html?game=desktop&v=6", caption: "Ôn lại kiến thức nền của Chương 2–3." }
+            ],
+            31: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=31", caption: "Bài 31: Mở Edge, đọc URL edu.vn / wikipedia.org và về trang mới." },
+                { label: "🎮 Mini Game: Đọc Địa Chỉ Web", src: "minigame.html?game=browser&v=6", caption: "Nhận diện HTTPS, tên miền thật và trang giả mạo." }
+            ],
+            32: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=32", caption: "Bài 32: Mở 2 nguồn để kiểm tra chéo và ghi lại kết quả vào Notepad." },
+                { label: "🎮 Mini Game: Thám Tử Tìm Kiếm", src: "minigame.html?game=search&v=6", caption: "Ôn lại từ khóa và cách tìm thông tin." }
+            ],
+            33: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=33", caption: "Bài 33: Mở Downloads trong File Explorer và bật hiển thị đuôi tệp." },
+                { label: "🎮 Mini Game: Thợ Săn Ứng Dụng", src: "minigame.html?game=store&v=6", caption: "Ôn lại cách cài và kiểm tra nguồn tải an toàn." }
+            ],
+            34: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=34", caption: "Bài 34: Cài Scratch từ Store, xem Default apps và Control Panel → Programs." },
+                { label: "🎮 Mini Game: Giấy Phép Phần Mềm", src: "minigame.html?game=license&v=6", caption: "Phân biệt Freeware, Shareware, Open Source và trả phí." }
+            ],
+            35: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=35", caption: "Bài 35: Quan sát trang lừa đảo, nhận cảnh báo và ghi cam kết vào Notepad." },
+                { label: "🎮 Mini Game: Bảo Mật Máy", src: "minigame.html?game=security&v=6", caption: "Ôn lại cập nhật, virus và thói quen an toàn." }
+            ],
+            36: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=36", caption: "Bài 36: Mở github.com, đọc repo và ghi 3 khái niệm vào Notepad." },
+                { label: "🎮 Mini Game: Kho Mã Nguồn", src: "minigame.html?game=github&v=6", caption: "Ôn lại repo, commit, branch và pull request." }
+            ],
+            37: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=37", caption: "Bài 37: Xem mã nguồn mở trên GitHub và lưu ghi chú." },
+                { label: "🎮 Mini Game: Giấy Phép Phần Mềm", src: "minigame.html?game=license&v=6", caption: "Ôn lại Freeware, Shareware và Open Source." }
+            ],
+            38: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=38", caption: "Bài 38: Viết dòng ghi công, lưu tệp và xem trên Desktop." },
+                { label: "🎮 Mini Game: Bản Quyền Số", src: "minigame.html?game=copyright&v=6", caption: "Ôn lại bản quyền, MIT, GPL và Creative Commons." }
+            ],
+            39: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=39", caption: "Bài 39: Gặp trang lừa đảo, nhận cảnh báo và ghi cam kết 4 KHÔNG." },
+                { label: "🎮 Mini Game: Bảo Mật Máy", src: "minigame.html?game=security&v=6", caption: "Ôn lại cập nhật, virus và thói quen an toàn." }
+            ],
+            40: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=40", caption: "Bài 40: Dự án — tạo thư mục, ghi danh sách phần mềm, kiểm tra Start-up và dung lượng." },
+                { label: "🎮 Mini Game: Thợ Săn Ứng Dụng", src: "minigame.html?game=store&v=6", caption: "Ôn lại cách cài đặt an toàn từ Microsoft Store." }
+            ],
+            41: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=41", caption: "Bài 41: Xem một trang web trên Edge rồi viết trang HTML đầu tiên bằng Notepad." },
+                { label: "🎮 Mini Game: Thẻ HTML", src: "minigame.html?game=htmltags&v=6", caption: "Ôn lại các thẻ HTML cơ bản và công dụng." }
+            ],
+            42: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=42", caption: "Bài 42: Tạo thư mục WebsiteCuaEm, bật đuôi tệp, lưu index.html." },
+                { label: "🎮 Mini Game: Thám Tử Tệp Tin", src: "minigame.html?game=files&v=6", caption: "Ôn lại đuôi tệp và loại tệp." }
+            ],
+            43: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=43", caption: "Bài 43: Viết và lưu trang giới thiệu bản thân rồi mở bằng Edge." },
+                { label: "🎮 Mini Game: Thẻ HTML", src: "minigame.html?game=htmltags&v=6", caption: "Ôn lại thẻ nội dung và tương tác." }
+            ],
+            44: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=44", caption: "Bài 44: Viết form có label, input và lưu thành form.html." },
+                { label: "🎮 Mini Game: Biểu Mẫu Web", src: "minigame.html?game=formquiz&v=6", caption: "Ôn lại input, select, label và kiểm tra dữ liệu." }
+            ],
+            45: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=45", caption: "Bài 45: Viết CSS màu sắc, font chữ và bo góc rồi lưu style.css." },
+                { label: "🎮 Mini Game: CSS Căn Bản", src: "minigame.html?game=cssquiz&v=6", caption: "Ôn lại màu hex, selector và thuộc tính CSS." }
+            ],
+            46: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=46", caption: "Bài 46: Viết CSS có display:flex và gap, lưu thành style.css." },
+                { label: "🎮 Mini Game: CSS Căn Bản", src: "minigame.html?game=cssquiz&v=6", caption: "Ôn lại Box Model và Flexbox." }
+            ],
+            47: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=47", caption: "Bài 47: Viết JavaScript tính điểm trung bình và lưu script.js." },
+                { label: "🎮 Mini Game: JavaScript Căn Bản", src: "minigame.html?game=jsbasics&v=6", caption: "Ôn lại biến, kiểu dữ liệu và phép tính." }
+            ],
+            48: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=48", caption: "Bài 48: Viết luật chơi đoán số bằng if / else if / else." },
+                { label: "🎮 Mini Game: Điều Kiện If/Else", src: "minigame.html?game=jsif&v=6", caption: "Ôn lại toán tử so sánh và logic." }
+            ],
+            49: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=49", caption: "Bài 49: Viết mảng và vòng lặp để sinh danh sách việc cần làm." },
+                { label: "🎮 Mini Game: Mảng Và Vòng Lặp", src: "minigame.html?game=jsloop&v=6", caption: "Ôn lại mảng, for và forEach." }
+            ],
+            50: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=50", caption: "Bài 50: Viết bộ đếm điểm dùng addEventListener." },
+                { label: "🎮 Mini Game: JavaScript Căn Bản", src: "minigame.html?game=jsbasics&v=6", caption: "Ôn lại DOM, sự kiện và cập nhật nội dung." }
+            ],
+            51: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=51", caption: "Bài 51: Dự án — tạo thư mục, viết trang hoàn chỉnh và mở bằng Edge." },
+                { label: "🎮 Mini Game: Thẻ HTML", src: "minigame.html?game=htmltags&v=6", caption: "Ôn lại toàn bộ thẻ HTML của Chương 5." }
+            ],
+            52: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=52", caption: "Bài 52: Viết giả mã 5 bước và lưu thành tệp kế hoạch." },
+                { label: "🎮 Mini Game: Thuật Toán", src: "minigame.html?game=algorithm&v=6", caption: "Ôn lại thuật toán, giả mã và chia nhỏ vấn đề." }
+            ],
+            53: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=53", caption: "Bài 53: Viết yêu cầu rõ ràng cho AI và lưu lại để dùng sau." },
+                { label: "🎮 Mini Game: Prompt Chuẩn Kỹ Sư", src: "minigame.html?game=prompting&v=6", caption: "Ôn lại cấu trúc 4 phần của prompt." }
+            ],
+            54: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=54", caption: "Bài 54: Soạn prompt đủ 4 phần và lưu thành tệp mẫu." },
+                { label: "🎮 Mini Game: Prompt Chuẩn Kỹ Sư", src: "minigame.html?game=prompting&v=6", caption: "Ôn lại vai trò, bối cảnh, yêu cầu, ràng buộc." }
+            ],
+            55: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=55", caption: "Bài 55: Chấm mã AI theo 5 lớp kiểm tra và ghi biên bản." },
+                { label: "🎮 Mini Game: JavaScript Căn Bản", src: "minigame.html?game=jsbasics&v=6", caption: "Ôn lại kiến thức nền để đọc hiểu mã." }
+            ],
+            56: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=56", caption: "Bài 56: Chạy trang có lỗi, ghi nhật ký gỡ lỗi và lưu." },
+                { label: "🎮 Mini Game: Truy Tìm Lỗi", src: "minigame.html?game=debugging&v=6", caption: "Ôn lại đọc lỗi và quy trình 5 bước." }
+            ],
+            57: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=57", caption: "Bài 57: Viết mã LocalStorage và chạy thử trang." },
+                { label: "🎮 Mini Game: Mảng Và Vòng Lặp", src: "minigame.html?game=jsloop&v=6", caption: "Ôn lại kiến thức JS nền của Chương 6." }
+            ],
+            58: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=58", caption: "Bài 58: Viết mã canvas có tọa độ và va chạm, lưu thành game2d.js." },
+                { label: "🎮 Mini Game: Game 2D", src: "minigame.html?game=game2d&v=6", caption: "Ôn lại tọa độ, vòng lặp và va chạm." }
+            ],
+            59: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=59", caption: "Bài 59: Viết game có điểm, mạng, độ khó và chơi lại." },
+                { label: "🎮 Mini Game: Game 2D", src: "minigame.html?game=game2d&v=6", caption: "Ôn lại 6 phần của game hoàn chỉnh." }
+            ],
+            60: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=60", caption: "Bài 60: Viết hiệu ứng hạt rồi xem tải máy trong Task Manager." },
+                { label: "🎮 Mini Game: Truy Tìm Lỗi", src: "minigame.html?game=debugging&v=6", caption: "Ôn lại quy trình gỡ lỗi khi hiệu ứng gây chậm." }
+            ],
+            61: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=61", caption: "Bài 61: Viết ứng dụng tính toán có kiểm tra dữ liệu và chạy thử." },
+                { label: "🎮 Mini Game: Biểu Mẫu Web", src: "minigame.html?game=formquiz&v=6", caption: "Ôn lại kiểm tra dữ liệu nhập liệu." }
+            ],
+            62: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=62", caption: "Bài 62: Lập bảng kiểm thử 5 trường hợp và lưu lại." },
+                { label: "🎮 Mini Game: Truy Tìm Lỗi", src: "minigame.html?game=debugging&v=6", caption: "Ôn lại tìm và sửa lỗi." }
+            ],
+            63: [
+                { label: "🖥️ Giả lập Windows 10", src: "sim-win10.html?lesson=63", caption: "Bài 63: Dự án — tạo thư mục, viết sản phẩm, lưu index.html và demo." },
+                { label: "🎮 Mini Game: Desktop & Taskbar", src: "minigame.html?game=desktop&v=6", caption: "Ôn lại toàn bộ kiến thức Windows 10 của khóa học." }
             ]
         };
         let currentSimTabs = [];
@@ -1112,7 +1275,23 @@
         function saveStorage() {
             localStorage.setItem("coder_nhi_win10_state", JSON.stringify(userState));
             updateOverallStats();
+            // Đã đăng nhập Google thì đẩy lên Firestore (firebase-sync.js lo phần merge + debounce).
+            if (window.__cloudPush) window.__cloudPush(userState);
         }
+
+        // firebase-sync.js gọi lại sau khi hợp nhất bản cloud về: gán lại userState rồi render lại.
+        // Ghi thẳng localStorage thay vì saveStorage() để tránh vòng lặp push không cần thiết.
+        window.__applyCloudState = function (merged) {
+            userState = {
+                completedLessons: Array.isArray(merged.completedLessons) ? merged.completedLessons : [],
+                badges: Array.isArray(merged.badges) ? merged.badges : [],
+                tasksDone: merged.tasksDone || {},
+                quizScores: merged.quizScores || {}
+            };
+            try { localStorage.setItem("coder_nhi_win10_state", JSON.stringify(userState)); } catch (e) {}
+            renderSidebar();
+            updateOverallStats();
+        };
 
         function switchTab(tabKey, btnElement) {
             // Phát âm thanh khi user click trực tiếp vào tab theory / practice / quiz.
@@ -1132,6 +1311,21 @@
                 const autoBtn = document.querySelector(`.tab-btn[data-tab="${tabKey}"]`);
                 if (autoBtn) autoBtn.classList.add("active");
             }
+        }
+
+        let lastSidebarActiveId = null;
+
+        // Cuộn danh sách bài để bài đang mở luôn nằm trong khung nhìn (Chương 3+ nằm ngoài màn hình đầu)
+        function scrollSidebarToActive() {
+            const list = document.getElementById("lesson-tree");
+            if (!list) return;
+            const act = list.querySelector(".lesson-item.active");
+            if (!act) return;
+            const lr = list.getBoundingClientRect();
+            const ar = act.getBoundingClientRect();
+            if (lr.height === 0) return;
+            if (ar.top >= lr.top && ar.bottom <= lr.bottom) return;
+            list.scrollTop += (ar.top - lr.top) - Math.max(0, (lr.height - ar.height) / 2);
         }
 
         function renderSidebar(filteredList = null) {
@@ -1172,6 +1366,13 @@
                 `;
                 tree.appendChild(itemDiv);
             });
+
+            // Cuộn sidebar tới bài đang mở (Chương 3 trở đi không còn nằm trong màn hình đầu)
+            const activeId = ALL_LESSONS[currentLessonIndex] ? ALL_LESSONS[currentLessonIndex].id : null;
+            if (activeId !== lastSidebarActiveId) {
+                lastSidebarActiveId = activeId;
+                scrollSidebarToActive();
+            }
         }
 
         function isLessonUnlocked(index) {
@@ -1324,6 +1525,9 @@
             renderSidebar();
             document.getElementById("lesson-screen").classList.remove("sidebar-open");
             window.scrollTo({ top: 0, behavior: 'smooth' });
+            // Sidebar có thể đang ẩn lúc render xong → thử cuộn lại sau khi hiển thị
+            requestAnimationFrame(scrollSidebarToActive);
+            setTimeout(scrollSidebarToActive, 150);
         }
 
         function toggleLessonSidebar() {
@@ -1544,6 +1748,7 @@
                 adminBtn.style.background = "#9fb0d8";
                 const studioLink = document.getElementById("image-studio-link");
                 if (studioLink) studioLink.style.display = "none";
+                if (typeof LabUI !== "undefined") LabUI.refresh();
                 showToast("🔒", "ĐÃ THOÁT CHẾ ĐỘ ADMIN", "Các bài học đã được khóa trở lại theo tiến độ của bé.");
                 renderSidebar();
                 if (!isLessonUnlocked(currentLessonIndex)) {
@@ -1565,7 +1770,8 @@
                 adminBtn.style.background = "var(--success)";
                 const studioLink = document.getElementById("image-studio-link");
                 if (studioLink) studioLink.style.display = "inline-flex";
-                showToast("🔓", "ĐÃ BẬT CHẾ ĐỘ ADMIN", "Toàn bộ bài học đã được mở khóa!");
+                if (typeof LabUI !== "undefined") LabUI.refresh();
+                showToast("🔓", "ĐÃ BẬT CHẾ ĐỘ ADMIN", "Toàn bộ bài học đã được mở khóa và có sẵn 999 Xu Vàng để test!");
                 renderSidebar();
             } else {
                 alert("Mật khẩu không đúng!");
@@ -1658,5 +1864,8 @@
             });
         };
     </script>
+    <!-- Firebase: config (classic) chạy trước module đồng bộ Google/Firestore -->
+    <script src="firebase-config.js"></script>
+    <script type="module" src="firebase-sync.js"></script>
 </body>
 </html>

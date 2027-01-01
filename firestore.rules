@@ -1,0 +1,37 @@
+rules_version = '2';
+
+// Học Vi Tinh — Rules tham chiếu cho Firestore.
+// CÁCH DÙNG: Firebase Console → Firestore Database → Rules → dán toàn bộ nội dung này → Publish.
+// Mỗi user chỉ đọc/ghi được đúng 1 doc tiến độ của chính mình: users/{uid}/progress/main.
+// Mọi đường khác: deny toàn bộ. Không có "allow delete" nên client không xoá được doc.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{uid}/progress/main {
+      allow read: if request.auth != null
+                  && request.auth.uid == uid;
+
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        // Chỉ đúng 5 field đã thoả thuận, không thêm/bớt field lạ
+        && request.resource.data.keys().hasOnly(['completedLessons', 'badges', 'tasksDone', 'quizScores', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['completedLessons', 'badges', 'tasksDone', 'quizScores', 'updatedAt'])
+        && request.resource.data.completedLessons is list
+        && request.resource.data.completedLessons.size() <= 1000
+        && request.resource.data.completedLessons.all(x, (x is string && x.size() <= 64) || x is int)
+        && request.resource.data.badges is list
+        && request.resource.data.badges.size() <= 1000
+        && request.resource.data.badges.all(x, x is string && x.size() <= 64)
+        && request.resource.data.tasksDone is map
+        && request.resource.data.tasksDone.size() <= 5000
+        && request.resource.data.quizScores is map
+        && request.resource.data.quizScores.size() <= 1000
+        && request.resource.data.updatedAt is int
+        && request.resource.data.updatedAt > 0;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -22,11 +22,29 @@ window.LabUI = (function () {
         companion: "Trợ thủ bay"
     };
 
-    /* Vật phẩm nâng cấp Chip-Bot: SVG vẽ đè lên robot theo từng slot */
+    /* ---------------- KHO SPRITESHEET VẬT PHẨM (ảnh do người dùng cung cấp) ----------------
+       Mỗi cấp 1 ảnh lưới 3×3 chứa đủ 9 vật phẩm (thứ tự hàng trên-trái → dưới-phải), nền trong suốt.
+       Khai báo trong assets/items/items-manifest.js → window.ITEM_SHEETS.
+       Chưa có ảnh của cấp đó → tự dùng hình SVG dự phòng bên dưới. Xem docs/item-sprites.md. */
+    const ITEM_SPRITE = { fps: 8, dir: "assets/items/" };
+    const MAX_ITEM_LEVEL = 10;
+
+    /* Vật phẩm nâng cấp Chip-Bot:
+       - at: khung đặt khung hình 96×96 vào toạ độ robot (viewBox 260×270): x, y, size.
+       - svg: hình dự phòng khi chưa có sheet ảnh. */
     const SHOP_ITEMS = [
+        {
+            id: "cyber_glasses", name: "Kính Râm Hacker Ngầu Lòi", slot: "eyes", price: 2, icon: "🕶️",
+            desc: "Phong cách cực chất khi viết JavaScript (Bài 47 & 53).",
+            at: { x: 64, y: -32, size: 130 },
+            svg: `<polygon points="78,58 124,58 118,84 84,84" fill="#14192d" stroke="#00f0ff" stroke-width="3.5"/>
+                  <polygon points="136,58 182,58 176,84 142,84" fill="#14192d" stroke="#00f0ff" stroke-width="3.5"/>
+                  <line x1="124" y1="64" x2="136" y2="64" stroke="#00f0ff" stroke-width="4"/>`
+        },
         {
             id: "wifi_antenna", name: "Ăng-ten Wi-Fi Siêu Tốc", slot: "head", price: 2, icon: "📡",
             desc: "Tăng tốc độ bắt sóng tri thức từ Internet (Bài 9 & 31).",
+            at: { x: 37, y: -98, size: 185 },
             svg: `<line x1="130" y1="28" x2="130" y2="2" stroke="#14192d" stroke-width="6" stroke-linecap="round"/>
                   <circle cx="130" cy="0" r="8" fill="#ff6d00" stroke="#14192d" stroke-width="4"/>
                   <path d="M 112 -8 A 22 22 0 0 1 148 -8" fill="none" stroke="#00f0ff" stroke-width="4" stroke-linecap="round"/>
@@ -35,6 +53,7 @@ window.LabUI = (function () {
         {
             id: "vr_visor", name: "Kính Thực Tế Ảo Cyber-VR", slot: "eyes", price: 3, icon: "🥽",
             desc: "Kính quét mã nguồn HTML/CSS siêu nét (Bài 22 & 43).",
+            at: { x: 71, y: -13, size: 118 },
             svg: `<rect x="72" y="54" width="116" height="34" rx="14" fill="#ff007f" fill-opacity="0.88" stroke="#14192d" stroke-width="5"/>
                   <line x1="84" y1="64" x2="118" y2="64" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
                   <line x1="142" y1="64" x2="174" y2="64" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>`
@@ -42,6 +61,7 @@ window.LabUI = (function () {
         {
             id: "quantum_core", name: "Lõi Năng Lượng CPU Lượng Tử", slot: "chest", price: 3, icon: "⚛️",
             desc: "Nâng cấp bộ xử lý trung tâm cực mạnh (Bài 3 & 28).",
+            at: { x: 99, y: 89, size: 63 },
             svg: `<rect x="92" y="146" width="76" height="50" rx="14" fill="#3b0764" stroke="#14192d" stroke-width="4"/>
                   <polygon points="130,152 146,171 130,190 114,171" fill="#ffd60a" stroke="#14192d" stroke-width="3.5"/>
                   <circle cx="130" cy="171" r="6" fill="#00f0ff"/>`
@@ -49,35 +69,25 @@ window.LabUI = (function () {
         {
             id: "jetpack_wings", name: "Cánh Phản Lực Cloud-Jet", slot: "back", price: 4, icon: "🚀",
             desc: "Động cơ phản lực giúp Chip-Bot bay lượn siêu tốc trong Lab!",
+            at: { x: 16, y: 38, size: 229 },
             svg: `<polygon points="74,135 20,105 32,175 74,185" fill="#ff6d00" stroke="#14192d" stroke-width="5" stroke-linejoin="round"/>
                   <polygon points="186,135 240,105 228,175 186,185" fill="#ff6d00" stroke="#14192d" stroke-width="5" stroke-linejoin="round"/>
                   <polygon points="68,145 34,126 42,165 68,172" fill="#ffd60a"/>
                   <polygon points="192,145 226,126 218,165 192,172" fill="#ffd60a"/>`
         },
         {
-            id: "defender_drone", name: "Khiên Drone Windows Defender", slot: "companion", price: 4, icon: "🛡️",
+            id: "defender_drone", name: "Khiên Drone Windows Defender", slot: "companion", price: 5, icon: "🛡️",
             desc: "Trợ thủ bay bảo vệ hệ thống khỏi virus & mã độc (Bài 27 & 39).",
+            at: { x: 203, y: 33, size: 157 },
             svg: `<g transform="translate(212, 36)">
                     <path d="M 18 0 L 36 8 L 36 24 C 36 36 18 44 18 44 C 18 44 0 36 0 24 L 0 8 Z" fill="#06d6a0" stroke="#14192d" stroke-width="4.5" stroke-linejoin="round"/>
                     <path d="M 11 22 L 16 28 L 27 15" fill="none" stroke="#14192d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
                   </g>`
         },
         {
-            id: "code_crown", name: "Vương Miện Code Master", slot: "head", price: 6, icon: "👑",
-            desc: "Biểu tượng tối cao của Nhà Sáng Tạo Phần Mềm Nhí (Bài 63).",
-            svg: `<polygon points="88,30 96,4 114,20 130,0 146,20 164,4 172,30" fill="#ffd60a" stroke="#14192d" stroke-width="5" stroke-linejoin="round"/>
-                  <circle cx="130" cy="18" r="5" fill="#f43f5e" stroke="#14192d" stroke-width="2.5"/>`
-        },
-        {
-            id: "cyber_glasses", name: "Kính Râm Hacker Ngầu Lòi", slot: "eyes", price: 2, icon: "🕶️",
-            desc: "Phong cách cực chất khi viết JavaScript (Bài 47 & 53).",
-            svg: `<polygon points="78,58 124,58 118,84 84,84" fill="#14192d" stroke="#00f0ff" stroke-width="3.5"/>
-                  <polygon points="136,58 182,58 176,84 142,84" fill="#14192d" stroke="#00f0ff" stroke-width="3.5"/>
-                  <line x1="124" y1="64" x2="136" y2="64" stroke="#00f0ff" stroke-width="4"/>`
-        },
-        {
-            id: "mini_pet_bot", name: "Thú Cưng Bay Bit-Pet", slot: "companion", price: 5, icon: "🛸",
+            id: "mini_pet_bot", name: "Thú Cưng Bay Bit-Pet", slot: "companion", price: 6, icon: "🛸",
             desc: "Đĩa bay AI mini đồng hành cùng Chip-Bot khám phá dữ liệu.",
+            at: { x: -109, y: -36, size: 160 },
             svg: `<g transform="translate(12, 38)">
                     <ellipse cx="22" cy="24" rx="20" ry="9" fill="#a855f7" stroke="#14192d" stroke-width="4"/>
                     <path d="M 10 22 A 12 12 0 0 1 34 22" fill="#00f0ff" stroke="#14192d" stroke-width="3.5"/>
@@ -85,8 +95,147 @@ window.LabUI = (function () {
                     <circle cx="22" cy="26" r="2.5" fill="#ffd60a"/>
                     <circle cx="30" cy="25" r="2.5" fill="#ffd60a"/>
                   </g>`
+        },
+        {
+            id: "code_crown", name: "Vương Miện Code Master", slot: "head", price: 8, icon: "👑",
+            desc: "Biểu tượng tối cao của Nhà Sáng Tạo Phần Mềm Nhí (Bài 63).",
+            at: { x: 75, y: -75, size: 112 },
+            svg: `<polygon points="88,30 96,4 114,20 130,0 146,20 164,4 172,30" fill="#ffd60a" stroke="#14192d" stroke-width="5" stroke-linejoin="round"/>
+                  <circle cx="130" cy="18" r="5" fill="#f43f5e" stroke="#14192d" stroke-width="2.5"/>`
+        },
+        {
+            id: "infinity_reactor", name: "Lò Phản Ứng Vô Cực", slot: "chest", price: 10, icon: "💠",
+            desc: "Trái tim năng lượng vô hạn — vật phẩm huyền thoại của Chip-Bot!",
+            at: { x: 94, y: 82, size: 71 },
+            svg: `<rect x="90" y="144" width="80" height="54" rx="16" fill="#450a0a" stroke="#14192d" stroke-width="4"/>
+                  <line x1="78" y1="152" x2="70" y2="144" stroke="#f97316" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="182" y1="152" x2="190" y2="144" stroke="#f97316" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="78" y1="190" x2="70" y2="198" stroke="#f97316" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="182" y1="190" x2="190" y2="198" stroke="#f97316" stroke-width="4" stroke-linecap="round"/>
+                  <circle cx="130" cy="171" r="17" fill="#f97316" stroke="#14192d" stroke-width="4"/>
+                  <circle cx="130" cy="171" r="9" fill="#ffd60a"/>
+                  <path d="M 122 171 A 8 8 0 1 1 130 179" fill="none" stroke="#14192d" stroke-width="3"/>`
         }
     ];
+
+    function itemById(id) {
+        return SHOP_ITEMS.find(function (x) { return x.id === id; });
+    }
+
+    /* ------------------ CẤP ĐỘ & GIÁ NÂNG CẤP VẬT PHẨM ------------------ */
+    // Giá nâng từ cấp lv → lv+1 (lv = 1..9). Một công thức duy nhất, xu luôn suy ra từ đây.
+    function upgradeCost(item, lv) {
+        if (!item || lv < 1 || lv >= MAX_ITEM_LEVEL) return 0;
+        return Math.ceil(item.price * (0.5 + 0.35 * lv));
+    }
+
+    function levelOf(itemId) {
+        const s = st();
+        if (s.ownedItems.indexOf(itemId) === -1) return 0;
+        const lv = s.itemLevels ? s.itemLevels[itemId] : 0;
+        return (typeof lv === "number" && lv >= 1 && lv <= MAX_ITEM_LEVEL) ? lv : 1;
+    }
+
+    // Cấp hiển thị (hình dáng) — user chọn trong khoảng 1..levelOf(id); chỉ số vẫn theo levelOf(id)
+    function visualLevelOf(itemId) {
+        const lv = levelOf(itemId);
+        if (lv <= 0) return 0;
+        const skin = st().itemSkins ? st().itemSkins[itemId] : 0;
+        return (typeof skin === "number" && skin >= 1 && skin <= lv) ? skin : lv;
+    }
+
+    function setItemSkin(itemId, lv) {
+        const item = itemById(itemId);
+        if (!item) return;
+        const maxLv = levelOf(itemId);
+        lv = Math.round(Number(lv));
+        if (maxLv <= 0 || lv < 1 || lv > maxLv) return;
+        if (visualLevelOf(itemId) === lv) return;
+        const s = st();
+        s.itemSkins[itemId] = lv;
+        save();
+        sfxClick();
+        refresh();
+        labToast('🎨 Đổi hình dáng "' + item.name + '" sang Cấp ' + lv + ' (chỉ số giữ Cấp ' + maxLv + ')', "bg-cyan-400 text-[#14192d]");
+    }
+
+    /* ------------------ KHO ẢNH SPRITESHEET (khai báo trong manifest) ------------------
+       window.ITEM_SHEETS = {
+         layout: { cols: 3, rows: 3 },
+         order: [<id>, …],                              // thứ tự ô trong sheet, trái→phải hàng trên→dưới
+         levels: { 1: "clean/item-sheet-lv1.png", … }   // đường dẫn tương đối assets/items/
+       };
+       Món / cấp chưa có trong manifest → dùng hình SVG dự phòng, không gây lỗi tải ảnh. */
+    function sheetConfig() {
+        const m = (typeof window.ITEM_SHEETS === "object" && window.ITEM_SHEETS) ? window.ITEM_SHEETS : null;
+        if (!m || !m.layout || !Array.isArray(m.order) || !m.levels) return null;
+        return m;
+    }
+
+    function animFramesAt(cfg, lv) {
+        const a = cfg.anim;
+        if (!a || !a.levels || !a.levels[lv]) return 0;
+        const e = a.levels[lv];
+        const frames = (typeof e === "number") ? e : (e.frames || 0);
+        return frames > 0 ? frames : 0;
+    }
+
+    // Trả về { url, anim, frames, cols, rows, col, row }
+    // Ưu tiên: sheet động đúng cấp → sheet tĩnh đúng cấp → tĩnh cấp thấp hơn → động cấp thấp hơn.
+    function resolveSheet(itemId, lv, cb) {
+        const cfg = sheetConfig();
+        if (!cfg) { cb(null); return; }
+        const idx = cfg.order.indexOf(itemId);
+        if (idx === -1) { cb(null); return; }
+        const cols = cfg.layout.cols, rows = cfg.layout.rows;
+        const col = idx % cols, row = Math.floor(idx / cols);
+        const lvNow = Math.min(lv, MAX_ITEM_LEVEL);
+
+        const ver = "?v=" + (cfg.version || 1); // chống cache khi đóng gói lại ảnh
+        const animUrl = function (l, frames) {
+            return { url: ITEM_SPRITE.dir + "anim/lv" + l + "/" + itemId + ".webp" + ver, anim: true, frames: frames, cols: frames, rows: 1, col: 0, row: 0, level: l };
+        };
+
+        const fNow = animFramesAt(cfg, lvNow);
+        if (fNow) { cb(animUrl(lvNow, fNow)); return; }
+
+        let file = null, lvUse = 0;
+        for (let l = lvNow; l >= 1; l--) {
+            if (cfg.levels[l]) { file = cfg.levels[l]; lvUse = l; break; }
+        }
+        if (file) {
+            const url = (/^(https?:|assets\/|\/)/.test(file) ? file : ITEM_SPRITE.dir + file) + ver;
+            cb({ url: url, anim: false, cols: cols, rows: rows, col: col, row: row, level: lvUse });
+            return;
+        }
+        for (let l = lvNow; l >= 1; l--) {
+            const f = animFramesAt(cfg, l);
+            if (f) { cb(animUrl(l, f)); return; }
+        }
+        cb(null);
+    }
+
+    // Bộ đếm khung hình cho sprite động (dải K khung xếp ngang, 8 fps)
+    function spriteTick() {
+        document.querySelectorAll("image.gear-sheet-img").forEach(function (img) {
+            const frames = Number(img.dataset.frames) || 1;
+            const f = frames > 1 ? Math.floor(Date.now() * ITEM_SPRITE.fps / 1000) % frames : 0;
+            const s = Number(img.dataset.s), ax = Number(img.dataset.ax), y0 = Number(img.dataset.y0);
+            img.setAttribute("x", ax - f * s);
+            img.setAttribute("y", y0);
+        });
+        document.querySelectorAll("image.robot-home-sprite").forEach(function (img) {
+            const frames = Number(img.dataset.frames) || 1;
+            const fps = Number(img.dataset.fps) || 5;
+            const f = frames > 1 ? Math.floor(Date.now() * fps / 1000) % frames : 0;
+            img.setAttribute("x", Number(img.dataset.x) - f * Number(img.dataset.w));
+        });
+        document.querySelectorAll(".item-sheet-anim").forEach(function (div) {
+            const frames = Number(div.dataset.frames) || 1;
+            const f = frames > 1 ? Math.floor(Date.now() * ITEM_SPRITE.fps / 1000) % frames : 0;
+            div.style.backgroundPosition = (frames > 1 ? (f * 100 / (frames - 1)) : 0) + "% 0%";
+        });
+    }
 
     /* --------------------------- BIẾN NỘI BỘ --------------------------- */
     let LESSONS = [];
@@ -100,7 +249,7 @@ window.LabUI = (function () {
 
     /* --------------------- TRUY XUẤT DỮ LIỆU / TIẾN ĐỘ --------------------- */
     function st() {
-        const fallback = { completedLessons: [], quizScores: {}, tasksDone: {}, badges: [], ownedItems: [], equippedItems: [], soundEnabled: true };
+        const fallback = { completedLessons: [], quizScores: {}, tasksDone: {}, badges: [], ownedItems: [], itemLevels: {}, itemSkins: {}, equippedItems: [], soundEnabled: true };
         const s = (typeof userState !== "undefined" && userState) ? userState : fallback;
         // Luôn bảo đảm đủ trường (dữ liệu cũ trong Local Storage có thể thiếu)
         if (!Array.isArray(s.completedLessons)) s.completedLessons = [];
@@ -109,19 +258,18 @@ window.LabUI = (function () {
         if (!s.quizScores || typeof s.quizScores !== "object") s.quizScores = {};
         if (!Array.isArray(s.ownedItems)) s.ownedItems = [];
         if (!Array.isArray(s.equippedItems)) s.equippedItems = [];
+        if (!s.itemLevels || typeof s.itemLevels !== "object") s.itemLevels = {};
+        if (!s.itemSkins || typeof s.itemSkins !== "object") s.itemSkins = {};
+        // Dữ liệu cũ: đã mua từ trước nhưng chưa có cấp → coi là Cấp 1
+        s.ownedItems.forEach(function (id) {
+            if (typeof s.itemLevels[id] !== "number" || s.itemLevels[id] < 1) s.itemLevels[id] = 1;
+        });
         if (s.soundEnabled === undefined) s.soundEnabled = true;
         return s;
     }
 
     function normalizeState() {
-        const s = st();
-        if (!Array.isArray(s.completedLessons)) s.completedLessons = [];
-        if (!Array.isArray(s.badges)) s.badges = [];
-        if (!s.tasksDone || typeof s.tasksDone !== "object") s.tasksDone = {};
-        if (!s.quizScores || typeof s.quizScores !== "object") s.quizScores = {};
-        if (!Array.isArray(s.ownedItems)) s.ownedItems = [];
-        if (!Array.isArray(s.equippedItems)) s.equippedItems = [];
-        if (s.soundEnabled === undefined) s.soundEnabled = true;
+        st();
     }
 
     function coinsEarned() {
@@ -130,12 +278,18 @@ window.LabUI = (function () {
 
     function coinsSpent() {
         return st().ownedItems.reduce(function (sum, id) {
-            const it = SHOP_ITEMS.find(function (x) { return x.id === id; });
-            return sum + (it ? it.price : 0);
+            const it = itemById(id);
+            if (!it) return sum;
+            let total = it.price;
+            const lv = levelOf(id);
+            for (let l = 1; l < lv; l++) total += upgradeCost(it, l);
+            return sum + total;
         }, 0);
     }
 
     function coins() {
+        // Chế độ Admin: luôn có 999 Xu để test mua / nâng cấp vật phẩm
+        if (typeof isAdminMode !== "undefined" && isAdminMode) return 999;
         return Math.max(0, coinsEarned() - coinsSpent());
     }
 
@@ -203,6 +357,7 @@ window.LabUI = (function () {
         save();
         updateHUD();
         if (s.soundEnabled) sfxClick();
+        else stopRobotVoice();
     }
 
     /* -------------------------------- TOAST -------------------------------- */
@@ -247,11 +402,53 @@ window.LabUI = (function () {
             if (layers[k]) layers[k].innerHTML = "";
         });
         st().equippedItems.forEach(function (itemId) {
-            const item = SHOP_ITEMS.find(function (i) { return i.id === itemId; });
-            if (item && layers[item.slot]) layers[item.slot].innerHTML += item.svg;
+            const item = itemById(itemId);
+            const layer = item ? layers[item.slot] : null;
+            if (!layer) return;
+            const lv = Math.max(1, visualLevelOf(itemId));
+            // Hiện ngay hình SVG dự phòng; nếu có sheet ảnh thì thay bằng sprite động
+            layer.innerHTML = item.svg;
+            resolveSheet(itemId, lv, function (sheet) {
+                // Lớp có thể đã bị vẽ lại bởi lần refresh sau — chỉ thay khi món này còn gắn
+                if (!sheet || st().equippedItems.indexOf(itemId) === -1) return;
+                const curLayer = layers[item.slot];
+                if (!curLayer || !curLayer.isConnected) return;
+                const a = item.at;
+                let imgHtml;
+                if (sheet.anim) {
+                    imgHtml = '<image class="gear-sheet-img" href="' + sheet.url + '" preserveAspectRatio="none"' +
+                        ' data-frames="' + sheet.frames + '" data-s="' + a.size + '" data-ax="' + a.x + '" data-y0="' + a.y + '"' +
+                        ' x="' + a.x + '" y="' + a.y + '" width="' + (a.size * sheet.frames) + '" height="' + a.size + '"/>';
+                } else {
+                    imgHtml = '<image href="' + sheet.url + '" preserveAspectRatio="none"' +
+                        ' x="' + (a.x - sheet.col * a.size) + '" y="' + (a.y - sheet.row * a.size) + '"' +
+                        ' width="' + (a.size * sheet.cols) + '" height="' + (a.size * sheet.rows) + '"/>';
+                }
+                curLayer.innerHTML =
+                    '<clipPath id="gear-clip-' + item.id + '"><rect x="' + a.x + '" y="' + a.y + '" width="' + a.size + '" height="' + a.size + '"/></clipPath>' +
+                    '<g clip-path="url(#gear-clip-' + item.id + ')">' + imgHtml + '</g>';
+            });
         });
         const badge = document.getElementById("robotEquipBadge");
         if (badge) badge.textContent = st().equippedItems.length + "/5 món";
+    }
+
+    /* Giọng đọc AI cho Chip-Bot (tts/robot-tts.js) — chỉ nạp khi bấm lần đầu */
+    let robotVoiceModule = null;
+    function robotSay(html) {
+        if (!soundOn()) return;
+        const load = robotVoiceModule
+            ? Promise.resolve(robotVoiceModule)
+            : import("./tts/robot-tts.js").then(function (m) { robotVoiceModule = m; return m; });
+        load.then(function (tts) {
+            return tts.speak(html, { onStatus: function (msg) { labToast(msg, "bg-cyan-400 text-[#14192d]"); } });
+        }).catch(function (err) {
+            console.warn("[Chip-Bot TTS]", err);
+            labToast("🔇 Giọng đọc AI chưa sẵn sàng: " + (err && err.message ? err.message : err), "bg-rose-500 text-white");
+        });
+    }
+    function stopRobotVoice() {
+        if (robotVoiceModule) robotVoiceModule.stop();
     }
 
     function robotSpeakRandomKnowledge() {
@@ -260,12 +457,14 @@ window.LabUI = (function () {
         const bubbleEl = document.getElementById("robotSpeechBubble");
         if (!dialogueEl) return;
         if (bubbleEl) {
-            bubbleEl.style.transform = "scale(0.97)";
-            setTimeout(function () { bubbleEl.style.transform = "scale(1)"; }, 120);
+            // Bong bóng giờ do CSS stage đặt vị trí; chỉ nhấp nhô nhẹ, giữ translateX(-50%) canh giữa
+            bubbleEl.style.transform = "translateX(-50%) scale(0.97)";
+            setTimeout(function () { bubbleEl.style.transform = "translateX(-50%) scale(1)"; }, 120);
         }
 
         if (st().completedLessons.length === 0) {
             dialogueEl.innerHTML = 'Em chưa hoàn thành bài học nào! Hãy mở <b>📘 Phòng Học</b> ở bên trái để học bài đầu tiên và nhận <b>Xu Vàng</b> nhé!';
+            robotSay(dialogueEl.innerHTML);
             return;
         }
 
@@ -289,6 +488,21 @@ window.LabUI = (function () {
                 '<span class="text-emerald-700 font-black">[Ôn Bài ' + String(lesson.id).padStart(2, "0") + ": " + lesson.title + ']</span><br>' +
                 '🎯 <b>Kiến thức cốt lõi:</b> ' + lesson.desc;
         }
+        robotSay(dialogueEl.innerHTML);
+    }
+
+
+    // Scale stage 1280×768 (khớp ảnh nền home-bg.png) vừa khung màn hình, giữ đúng tỉ lệ
+    function fitLabStage() {
+        const wrap = document.getElementById("labStageWrap");
+        const stage = document.getElementById("labStage");
+        if (!wrap || !stage) return;
+        const w = wrap.clientWidth, h = wrap.clientHeight;
+        if (!w || !h) return;
+        const sc = Math.min(w / 1280, h / 768);
+        const x = (w - 1280 * sc) / 2;
+        const y = (h - 768 * sc) / 2;
+        stage.style.transform = "translate(" + x + "px, " + y + "px) scale(" + sc + ")";
     }
 
     /* ------------------------------ MODAL ------------------------------ */
@@ -306,6 +520,7 @@ window.LabUI = (function () {
         sfxClick();
         const el = document.getElementById(modalId);
         if (el) el.classList.add("hidden");
+        if (modalId === "shopModal") closeItemPreview();
     }
 
     /* ============================ PHÒNG HỌC ============================ */
@@ -518,58 +733,175 @@ window.LabUI = (function () {
     }
 
     /* ============================== CỬA HÀNG ============================== */
+    function closeItemPreview() {
+        const overlay = document.getElementById("itemPreviewOverlay");
+        if (overlay) overlay.classList.add("hidden");
+    }
+
+    // Bấm vào ô xem trước → lớp phóng to to rõ, chạy animation đúng cấp
+    function previewItem(itemId) {
+        const item = itemById(itemId);
+        const overlay = document.getElementById("itemPreviewOverlay");
+        if (!item || !overlay) return;
+        sfxClick();
+        const owned = st().ownedItems.indexOf(itemId) !== -1;
+        const statLv = owned ? levelOf(itemId) : 0;
+        const lvShow = owned ? visualLevelOf(itemId) : 1;
+
+        const nameEl = document.getElementById("itemPreviewName");
+        const metaEl = document.getElementById("itemPreviewMeta");
+        const descEl = document.getElementById("itemPreviewDesc");
+        const emojiEl = document.getElementById("itemPreviewEmoji");
+        const spriteEl = document.getElementById("itemPreviewSprite");
+        if (nameEl) nameEl.textContent = item.name;
+        if (descEl) descEl.textContent = item.desc;
+        let meta = "Vị trí: " + SLOT_NAMES[item.slot] + " • ";
+        if (!owned) meta += "Chưa sở hữu • Giá " + item.price + " Xu";
+        else {
+            meta += "Cấp " + statLv + "/" + MAX_ITEM_LEVEL;
+            if (lvShow !== statLv) meta += " • Hình dáng Cấp " + lvShow;
+            meta += (statLv >= MAX_ITEM_LEVEL) ? " • Tối đa" : " • Nâng cấp " + upgradeCost(item, statLv) + " Xu";
+        }
+        if (metaEl) metaEl.textContent = meta;
+
+        if (emojiEl) { emojiEl.textContent = item.icon; emojiEl.classList.remove("hidden"); }
+        if (spriteEl) {
+            spriteEl.className = "hidden absolute inset-0";
+            spriteEl.style.backgroundImage = "";
+            spriteEl.removeAttribute("data-frames");
+        }
+
+        resolveSheet(itemId, lvShow, function (sheet) {
+            if (!sheet || !spriteEl) return;
+            spriteEl.style.backgroundImage = 'url("' + sheet.url + '")';
+            spriteEl.style.backgroundSize = (sheet.cols * 100) + '% ' + (sheet.rows * 100) + '%';
+            if (sheet.anim) {
+                spriteEl.dataset.frames = String(sheet.frames);
+                spriteEl.className = "item-sheet-anim absolute inset-0";
+                spriteEl.style.backgroundPosition = "0% 0%";
+            } else {
+                const px = sheet.cols > 1 ? (sheet.col * 100 / (sheet.cols - 1)) : 0;
+                const py = sheet.rows > 1 ? (sheet.row * 100 / (sheet.rows - 1)) : 0;
+                spriteEl.style.backgroundPosition = px + '% ' + py + '%';
+                spriteEl.className = "absolute inset-0";
+            }
+            spriteEl.classList.remove("hidden");
+            if (emojiEl) emojiEl.classList.add("hidden");
+        });
+        overlay.classList.remove("hidden");
+    }
+    // 10 node số 1..10: node ≤ cấp đã nâng thì bấm được để chọn hình dáng hiển thị
+    function levelPips(itemId, lv) {
+        const cur = visualLevelOf(itemId);
+        let html = '<div class="flex gap-1 mt-2" title="Chọn cấp hình dáng hiển thị (chỉ số vẫn theo Cấp ' + lv + ')">';
+        for (let i = 1; i <= MAX_ITEM_LEVEL; i++) {
+            const unlocked = i <= lv;
+            const sel = unlocked && i === cur;
+            html += '<button type="button" ' +
+                (unlocked ? 'onclick="event.stopPropagation(); LabUI.setItemSkin(\'' + itemId + '\', ' + i + ')"' : 'disabled') + ' ' +
+                'title="' + (sel ? 'Đang hiển thị Cấp ' + i : unlocked ? 'Chọn hình dáng Cấp ' + i : 'Chưa nâng tới Cấp ' + i) + '" ' +
+                'class="h-5 flex-1 rounded-md border text-[10px] font-black leading-none transition-colors ' +
+                (sel ? "bg-cyan-400 text-[#14192d] border-cyan-200"
+                    : unlocked ? "bg-cyan-950 text-cyan-300 border-cyan-500/60 hover:bg-cyan-800 hover:text-white"
+                    : "bg-slate-800 text-slate-500 border-slate-700 cursor-not-allowed") + '">' + i + '</button>';
+        }
+        html += '</div>';
+        if (cur !== lv) {
+            html += '<div class="text-[10px] font-bold text-slate-400 mt-1 text-center">Đang xem hình dáng Cấp ' + cur + ' • chỉ số Cấp ' + lv + '</div>';
+        }
+        return html;
+    }
+
     function renderShop() {
+        closeItemPreview();
         const balanceEl = document.getElementById("shopCoinBalance");
         const eqCountEl = document.getElementById("shopEquippedCount");
         if (balanceEl) balanceEl.textContent = coins() + " Xu";
         if (eqCountEl) eqCountEl.textContent = st().equippedItems.length + " / 5";
-
-        const slotsPreview = document.getElementById("equippedSlotsPreview");
-        if (slotsPreview) {
-            let html = "";
-            for (let i = 0; i < 5; i++) {
-                const eqId = st().equippedItems[i];
-                const eqItem = SHOP_ITEMS.find(function (x) { return x.id === eqId; });
-                html += '<div title="' + (eqItem ? "Đang gắn: " + eqItem.name : "Ô trống") + '" ' +
-                    'class="w-9 h-9 rounded-xl border-2 border-[#14192d] flex items-center justify-center text-base font-black ' +
-                    (eqItem ? "bg-cyan-400 text-[#14192d]" : "bg-slate-800 text-slate-400") + '">' +
-                    (eqItem ? eqItem.icon : (i + 1)) + '</div>';
-            }
-            slotsPreview.innerHTML = html;
-        }
 
         const grid = document.getElementById("shopItemsGrid");
         if (!grid) return;
         grid.innerHTML = SHOP_ITEMS.map(function (item) {
             const owned = st().ownedItems.indexOf(item.id) !== -1;
             const equipped = st().equippedItems.indexOf(item.id) !== -1;
+            const lv = owned ? levelOf(item.id) : 0;
+            const showLv = Math.max(1, lv);
             const canAfford = coins() >= item.price;
 
-            let btn = "";
+            let levelTag, actions;
             if (!owned) {
-                btn = '<button onclick="LabUI.buyItem(\'' + item.id + '\')" ' + (canAfford ? "" : "disabled") + ' ' +
+                levelTag = '<span class="px-2 py-0.5 rounded-lg text-[10px] font-black bg-slate-800 text-slate-300 border border-slate-600">Chưa sở hữu</span>';
+                actions =
+                    '<button onclick="LabUI.buyItem(\'' + item.id + '\')" ' + (canAfford ? "" : "disabled") + ' ' +
                     'class="cel-btn w-full py-2.5 rounded-xl font-black text-xs md:text-sm flex items-center justify-center gap-1.5 ' +
                     (canAfford ? "bg-amber-400 hover:bg-amber-300 text-[#14192d]" : "bg-slate-700 text-slate-400 cursor-not-allowed") + '">' +
                     '🪙 Mua với ' + item.price + ' Xu</button>';
-            } else if (equipped) {
-                btn = '<button onclick="LabUI.toggleEquipItem(\'' + item.id + '\')" class="cel-btn w-full py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-black text-xs md:text-sm">⬇️ Tháo khỏi Robot</button>';
             } else {
-                btn = '<button onclick="LabUI.toggleEquipItem(\'' + item.id + '\')" class="cel-btn w-full py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-[#14192d] font-black text-xs md:text-sm">⚡ Gắn lên Robot</button>';
+                levelTag = '<span class="px-2 py-0.5 rounded-lg text-[10px] font-black bg-cyan-950 text-cyan-300 border border-cyan-500/60">Cấp ' + lv + '/' + MAX_ITEM_LEVEL + '</span>';
+                let upgradeBtn;
+                if (lv >= MAX_ITEM_LEVEL) {
+                    upgradeBtn = '<div class="w-full py-2.5 rounded-xl font-black text-xs md:text-sm text-center bg-amber-400/15 text-amber-300 border-2 border-amber-400/50">🏆 Cấp tối đa</div>';
+                } else {
+                    const cost = upgradeCost(item, lv);
+                    const canUp = coins() >= cost;
+                    upgradeBtn =
+                        '<button onclick="LabUI.upgradeItem(\'' + item.id + '\')" ' + (canUp ? "" : "disabled") + ' ' +
+                        'class="cel-btn w-full py-2.5 rounded-xl font-black text-xs md:text-sm flex items-center justify-center gap-1.5 ' +
+                        (canUp ? "bg-emerald-400 hover:bg-emerald-300 text-[#14192d]" : "bg-slate-700 text-slate-400 cursor-not-allowed") + '">' +
+                        '⬆️ Nâng cấp — ' + cost + ' Xu</button>';
+                }
+                const equipBtn = equipped
+                    ? '<button onclick="LabUI.toggleEquipItem(\'' + item.id + '\')" class="cel-btn w-full py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-black text-xs md:text-sm">⬇️ Tháo khỏi Robot</button>'
+                    : '<button onclick="LabUI.toggleEquipItem(\'' + item.id + '\')" class="cel-btn w-full py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-[#14192d] font-black text-xs md:text-sm">⚡ Gắn lên Robot</button>';
+                actions = upgradeBtn + equipBtn;
             }
 
             return '<div class="bg-[#14192d] p-4 rounded-2xl border-2 ' + (equipped ? "border-cyan-400" : "border-[#0b0e1a]") + ' flex flex-col justify-between gap-3">' +
                 '<div><div class="flex items-start justify-between gap-2 mb-2">' +
-                    '<div class="w-12 h-12 rounded-2xl bg-[#1e274d] border-2 border-[#14192d] flex items-center justify-center text-2xl">' + item.icon + '</div>' +
                     '<span class="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase bg-indigo-900 text-cyan-300 border border-cyan-500/40">Vị trí: ' + SLOT_NAMES[item.slot] + '</span>' +
+                    levelTag +
                 '</div>' +
-                '<h4 class="font-cyber text-base font-black text-white">' + item.name + '</h4>' +
-                '<p class="text-xs text-slate-300 font-semibold mt-1 leading-relaxed">' + item.desc + '</p></div>' +
-                '<div>' + btn + '</div></div>';
+                '<button type="button" onclick="event.stopPropagation(); LabUI.previewItem(\'' + item.id + '\')" title="Bấm để xem to" ' +
+                'class="w-36 h-36 mx-auto mb-2 rounded-3xl bg-[#1e274d] border-4 border-[#14192d] hover:border-cyan-400 transition-colors flex items-center justify-center overflow-hidden relative cursor-zoom-in">' +
+                    '<span class="text-6xl">' + item.icon + '</span>' +
+                    '<div class="item-sheet-preview hidden absolute inset-0" data-item="' + item.id + '" ' +
+                    'style="background-repeat:no-repeat;background-position:0% 0%;"></div>' +
+                '</button>' +
+                '<h4 class="font-cyber text-base font-black text-white text-center">' + item.name + '</h4>' +
+                '<p class="text-xs text-slate-300 font-semibold mt-1 leading-relaxed">' + item.desc + '</p>' +
+                (owned ? levelPips(item.id, lv) : "") +
+                '</div>' +
+                '<div class="flex flex-col gap-2">' + actions + '</div></div>';
         }).join("");
+
+        // Gắn ảnh ô xem trước nếu kho ảnh đã có sheet của món đó (theo cấp đang có / cấp 1)
+        SHOP_ITEMS.forEach(function (item) {
+            const lvShow = Math.max(1, visualLevelOf(item.id));
+            resolveSheet(item.id, lvShow, function (sheet) {
+                if (!sheet) return;
+                const box = grid.querySelector('.item-sheet-preview[data-item="' + item.id + '"]');
+                if (!box) return;
+                box.style.backgroundImage = 'url("' + sheet.url + '")';
+                box.style.backgroundSize = (sheet.cols * 100) + '% ' + (sheet.rows * 100) + '%';
+                if (sheet.anim) {
+                    box.dataset.frames = String(sheet.frames);
+                    box.classList.add("item-sheet-anim");
+                    box.style.backgroundPosition = "0% 0%";
+                } else {
+                    // Với background-size = cols×rows lần ô, % background-position dương sẽ dịch ảnh sang trái/trên
+                    const px = sheet.cols > 1 ? (sheet.col * 100 / (sheet.cols - 1)) : 0;
+                    const py = sheet.rows > 1 ? (sheet.row * 100 / (sheet.rows - 1)) : 0;
+                    box.style.backgroundPosition = px + '% ' + py + '%';
+                }
+                box.classList.remove("hidden");
+                const iconEl = box.previousElementSibling;
+                if (iconEl) iconEl.classList.add("hidden");
+            });
+        });
     }
 
     function buyItem(itemId) {
-        const item = SHOP_ITEMS.find(function (i) { return i.id === itemId; });
+        const item = itemById(itemId);
         if (!item || st().ownedItems.indexOf(itemId) !== -1) return;
 
         if (coins() < item.price) {
@@ -580,10 +912,11 @@ window.LabUI = (function () {
 
         const s = st();
         s.ownedItems.push(itemId);
+        s.itemLevels[itemId] = 1;
 
         if (s.equippedItems.length < 5) {
             const sameSlot = s.equippedItems.some(function (eqId) {
-                const found = SHOP_ITEMS.find(function (x) { return x.id === eqId; });
+                const found = itemById(eqId);
                 return found && found.slot === item.slot;
             });
             if (!sameSlot) s.equippedItems.push(itemId);
@@ -592,12 +925,31 @@ window.LabUI = (function () {
         save();
         sfxCoin();
         refresh();
-        labToast('🎉 Đã sở hữu "' + item.name + '"!', "bg-emerald-400 text-[#14192d]");
-        renderShop();
+        labToast('🎉 Đã sở hữu "' + item.name + '" (Cấp 1)!', "bg-emerald-400 text-[#14192d]");
+    }
+
+    function upgradeItem(itemId) {
+        const item = itemById(itemId);
+        const s = st();
+        if (!item || s.ownedItems.indexOf(itemId) === -1) return;
+        const lv = levelOf(itemId);
+        if (lv >= MAX_ITEM_LEVEL) return;
+        const cost = upgradeCost(item, lv);
+        if (coins() < cost) {
+            sfxError();
+            labToast("❌ Không đủ Xu Vàng! Cần " + cost + " Xu để nâng cấp.", "bg-rose-500 text-white");
+            return;
+        }
+        s.itemLevels[itemId] = lv + 1;
+        s.itemSkins[itemId] = lv + 1; // hiển thị ngay hình dáng cấp mới
+        save();
+        sfxCoin();
+        refresh();
+        labToast('⬆️ "' + item.name + '" đã lên Cấp ' + (lv + 1) + '/' + MAX_ITEM_LEVEL + '!', "bg-emerald-400 text-[#14192d]");
     }
 
     function toggleEquipItem(itemId) {
-        const item = SHOP_ITEMS.find(function (i) { return i.id === itemId; });
+        const item = itemById(itemId);
         const s = st();
         if (!item || s.ownedItems.indexOf(itemId) === -1) return;
 
@@ -619,7 +971,7 @@ window.LabUI = (function () {
         }
 
         const sameSlotIdx = s.equippedItems.findIndex(function (eqId) {
-            const found = SHOP_ITEMS.find(function (x) { return x.id === eqId; });
+            const found = itemById(eqId);
             return found && found.slot === item.slot;
         });
         if (sameSlotIdx !== -1) s.equippedItems.splice(sameSlotIdx, 1);
@@ -640,6 +992,7 @@ window.LabUI = (function () {
         if (lesson) lesson.classList.remove("is-active");
         document.body.classList.add("lab-mode");
         refresh();
+        fitLabStage();
         if (window.location.search) {
             try { history.replaceState(null, "", window.location.pathname); } catch (e) { }
         }
@@ -695,6 +1048,8 @@ window.LabUI = (function () {
         s.tasksDone = {};
         s.quizScores = {};
         s.ownedItems = [];
+        s.itemLevels = {};
+        s.itemSkins = {};
         s.equippedItems = [];
         s.soundEnabled = true;
         lastSpokenLessonId = null;
@@ -706,7 +1061,10 @@ window.LabUI = (function () {
         selectedLessonId = LESSONS.length ? LESSONS[0].id : null;
         refresh();
         const dialogue = document.getElementById("robotDialogue");
-        if (dialogue) dialogue.innerHTML = "Hệ thống đã khởi động lại! Chạm vào mình để ôn bài nhé!";
+        if (dialogue) {
+            dialogue.innerHTML = "Hệ thống đã khởi động lại! Chạm vào mình để ôn bài nhé!";
+            robotSay(dialogue.innerHTML);
+        }
         labToast("🔄 Đã xóa toàn bộ tiến độ và bắt đầu lại từ Bài 01!", "bg-cyan-400 text-[#14192d]");
         if (typeof renderSidebar === "function") renderSidebar();
         if (typeof loadLesson === "function" && LESSONS.length) loadLesson(0);
@@ -760,6 +1118,14 @@ window.LabUI = (function () {
         });
 
         refresh();
+        fitLabStage();
+        window.addEventListener("resize", fitLabStage);
+        window.addEventListener("orientationchange", fitLabStage);
+
+        // Bộ đếm khung hình sprite (nhẹ: chỉ đổi toạ độ vài phần tử, chạy ~8 lần/giây)
+        if (!spriteTick._timer) {
+            spriteTick._timer = setInterval(spriteTick, Math.round(1000 / ITEM_SPRITE.fps));
+        }
     }
 
     // Cho phép markup gọi trực tiếp như bản lab.html gốc
@@ -780,14 +1146,25 @@ window.LabUI = (function () {
         backToList: backToList,
         openModal: openModal,
         closeModal: closeModal,
+        previewItem: previewItem,
+        closeItemPreview: closeItemPreview,
         buyItem: buyItem,
+        upgradeItem: upgradeItem,
         toggleEquipItem: toggleEquipItem,
+        upgradeCost: upgradeCost,
+        levelOf: levelOf,
+        visualLevelOf: visualLevelOf,
+        setItemSkin: setItemSkin,
         coins: coins,
+        coinsEarned: coinsEarned,
+        coinsSpent: coinsSpent,
         toast: labToast,
         sfxClick: sfxClick,
         sfxCoin: sfxCoin,
         sfxError: sfxError,
         sfxEquip: sfxEquip,
-        SHOP_ITEMS: SHOP_ITEMS
+        SHOP_ITEMS: SHOP_ITEMS,
+        ITEM_SPRITE: ITEM_SPRITE,
+        MAX_ITEM_LEVEL: MAX_ITEM_LEVEL
     };
 })();

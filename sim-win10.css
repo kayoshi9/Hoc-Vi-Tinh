@@ -176,6 +176,9 @@ body {
 .exp-toolbar button { font-size: 0.72rem; padding: 4px 9px; border: 1px solid transparent; background: transparent; border-radius: 3px; cursor: pointer; }
 .exp-toolbar button:hover { background: #E1DFDD; }
 .exp-toolbar button.on { background: #EFF6FC; border-color: #C7E0F4; }
+.exp-search { flex: 1; min-width: 130px; max-width: 220px; padding: 4px 8px; border: 1px solid #C8C6C4; border-radius: 3px; font-size: 0.73rem; }
+.exp-search:focus { outline: 2px solid var(--win-blue); outline-offset: -1px; }
+.exp-path { display: block; color: #8A8886; font-size: 0.62rem; margin-top: 2px; word-break: break-all; }
 .exp-address { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 150px; background: #fff; border: 1px solid #C8C6C4; border-radius: 3px; padding: 3px 8px; font-size: 0.74rem; color: #323130; overflow: hidden; white-space: nowrap; }
 .exp-address span.crumb { cursor: pointer; padding: 1px 3px; border-radius: 2px; }
 .exp-address span.crumb:hover { background: #EFF6FC; }
@@ -212,6 +215,19 @@ body {
 .toggle.on::after { left: 23px; }
 .spec-box { background: #F8F9FA; border: 1px solid #EDEBE9; border-radius: 6px; padding: 10px; font-size: 0.74rem; line-height: 1.7; }
 .spec-box b { color: #323130; }
+/* ===== APP: CONTROL PANEL ===== */
+.cp { padding: 12px; overflow-y: auto; height: 100%; box-sizing: border-box; background: #fff; }
+.cp-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
+.cp-head b { font-size: 1rem; }
+.cp-head span { color: var(--muted); font-size: 0.72rem; }
+.cp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.cp-item { display: flex; gap: 10px; align-items: flex-start; text-align: left; padding: 10px; border: 1px solid #E1DFDD; border-radius: 6px; background: #FAF9F8; cursor: pointer; }
+.cp-item:hover { background: #EFF6FC; border-color: #C7E0F4; }
+.cp-ico { font-size: 1.5rem; line-height: 1; }
+.cp-txt { display: flex; flex-direction: column; gap: 3px; }
+.cp-txt b { font-size: 0.8rem; color: var(--win-blue); }
+.cp-txt span { font-size: 0.7rem; color: #605E5C; }
+
 .btn-sim { background: var(--win-blue); color: #fff; border: none; padding: 7px 14px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; cursor: pointer; }
 .btn-sim:hover { background: var(--win-dark); }
 .bar { height: 9px; background: #E1DFDD; border-radius: 5px; overflow: hidden; margin-top: 6px; }
